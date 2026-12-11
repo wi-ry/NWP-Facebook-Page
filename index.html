@@ -124,7 +124,7 @@
       const body=postText(p);if(body){const content=document.createElement('div');content.className='post-text';content.textContent=body;article.append(content);}
       const carousel=makeCarousel(imageUrls(p));if(carousel)article.append(carousel);
       const likes=first(p.likes,p.likesCount,p.reactions,p.reactionCount);const commentsCount=commentCount(p,p.topComments);const shares=first(p.shares,p.sharesCount,p.shareCount);
-      if(likes!==undefined||commentsCount!==undefined||shares!==undefined){const stats=document.createElement('div');stats.className='post-stats';const left=likes!==undefined?`👍 ${asText(likes)}`:'';const right=[commentsCount!==undefined?`${asText(commentsCount)} comments`:'',shares!==undefined?`${asText(shares)} shares`:''].filter(Boolean).join(' · ');stats.textContent=`${left}${left&&right?' ':''}${right}`;article.append(stats);}
+      if(likes!==undefined||commentsCount!==undefined||shares!==undefined){const stats=document.createElement('div');stats.className='post-stats';const parts=[];if(likes!==undefined)parts.push(`${asText(likes)} 👍`);if(commentsCount!==undefined)parts.push(`${asText(commentsCount)} comments`);if(shares!==undefined)parts.push(`${asText(shares)} shares`);stats.textContent=parts.join(' · ');article.append(stats);}
       addComments(article,p);feed.append(article);
     });
   }
