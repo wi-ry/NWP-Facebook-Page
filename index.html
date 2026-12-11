@@ -35,6 +35,14 @@
   }
   function isImageUrl(value){return typeof value==='string'&&(/^(https?:)?\/\//i.test(value)||/^data:image\//i.test(value));}
   function imageUrls(post) {
+    if(Array.isArray(post.images)){
+      const found=[],seen=new Set();
+      post.images.forEach(image=>{
+        const url=typeof image==='string'?image:image&&[image.publicUrl,image.facebookCdnUrl,image.url,image.src,image.file].find(isImageUrl);
+        if(isImageUrl(url)&&!seen.has(url)){seen.add(url);found.push(url);}
+      });
+      return found;
+    }
     const found=[],seen=new Set();
     const add=v=>{if(isImageUrl(v)&&!seen.has(v)){seen.add(v);found.push(v);}};
     const walk=(value,context=false,depth=0)=>{
@@ -43,6 +51,7 @@
       if(Array.isArray(value)){value.forEach(item=>walk(item,context,depth+1));return;}
       if(typeof value!=='object')return;
       for(const [key,child] of Object.entries(value)){
+        if(key==='media')continue;
         const imageField=/image|photo|picture|media|attachment|thumbnail|visual|graphic/i.test(key);
         if(typeof child==='string'&&isImageUrl(child)){if(imageField||context)add(child);}
         else if(child&&typeof child==='object')walk(child,context||imageField,depth+1);
@@ -83,11 +92,12 @@
   function commentText(comment){if(typeof comment==='string'||typeof comment==='number')return String(comment);return asText(first(comment.text,comment.message,comment.commentText,comment.content,comment.body,comment.description,''));}
   function commentAuthor(comment){const author=first(comment.author,comment.user,comment.profile,comment.owner);if(typeof author==='string')return author;if(author&&typeof author==='object')return asText(first(author.name,author.fullName,author.username,author.title));return asText(first(comment.authorName,comment.userName,comment.name,comment.username,''));}
   function commentDate(comment){const value=first(comment.date,comment.timestamp,comment.createdAt,comment.publishedAt,comment.time);if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?asText(value):date.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});}
+  function commentCount(post,source){return first(post.commentsCount,post.commentCount,post.numComments,typeof post.comments==='number'||typeof post.comments==='string'?post.comments:Array.isArray(post.comments)?post.comments.length:undefined,Array.isArray(post.topComments)?post.topComments.length:undefined,source&&typeof source==='object'&&!Array.isArray(source)?first(source.total,source.count,source.totalCount):undefined);}
   function addComments(article,p){
-    const source=first(p.comments,p.postComments,p.commentData,p.commentList,p.replies,p.commentsData);
+    const sources=[p.topComments,p.comments,p.postComments,p.commentData,p.commentList,p.replies,p.commentsData];
+    const source=sources.find(value=>commentList(value).length)||sources.find(value=>value!==undefined&&value!==null);
     const list=commentList(source);
-    const explicitCount=first(p.commentsCount,p.commentCount,p.numComments,source&&typeof source==='object'&&!Array.isArray(source)?first(source.total,source.count,source.totalCount):undefined);
-    const count=typeof explicitCount==='number'?explicitCount:(list.length||undefined);
+    const count=commentCount(p,source);
     if(!list.length&&count===undefined)return;
     const details=document.createElement('details');details.className='comments';
     const summary=document.createElement('summary');summary.textContent=`Comments${count!==undefined?` (${count})`:''}`;details.append(summary);
@@ -113,7 +123,7 @@
       const meta=document.createElement('div');const author=document.createElement('div');author.className='post-author';author.textContent=page;const when=document.createElement('div');when.className='post-time';when.textContent=dateLabel(p);meta.append(author,when);top.append(icon,meta);article.append(top);
       const body=postText(p);if(body){const content=document.createElement('div');content.className='post-text';content.textContent=body;article.append(content);}
       const carousel=makeCarousel(imageUrls(p));if(carousel)article.append(carousel);
-      const likes=first(p.likes,p.likesCount,p.reactions,p.reactionCount);const commentsCount=first(p.commentsCount,p.commentCount,p.numComments,Array.isArray(p.comments)?p.comments.length:undefined);const shares=first(p.shares,p.sharesCount,p.shareCount);
+      const likes=first(p.likes,p.likesCount,p.reactions,p.reactionCount);const commentsCount=commentCount(p,p.topComments);const shares=first(p.shares,p.sharesCount,p.shareCount);
       if(likes!==undefined||commentsCount!==undefined||shares!==undefined){const stats=document.createElement('div');stats.className='post-stats';const left=likes!==undefined?`👍 ${asText(likes)}`:'';const right=[commentsCount!==undefined?`${asText(commentsCount)} comments`:'',shares!==undefined?`${asText(shares)} shares`:''].filter(Boolean).join(' · ');stats.textContent=`${left}${left&&right?' ':''}${right}`;article.append(stats);}
       addComments(article,p);feed.append(article);
     });
