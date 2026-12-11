@@ -11,10 +11,9 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand" aria-label="Page">f</div><div class="search">⌕&nbsp; Search this page</div><nav class="topnav" aria-label="Main navigation"><div class="navitem">⌂</div><div class="navitem">▣</div><div class="navitem">▶</div><div class="navitem active">▤</div></nav></header>
   <main class="shell">
-    <div class="page-card"><div class="cover" id="cover"><span id="coverLabel">PAGE</span></div><div class="page-head"><div class="identity"><div class="avatar" id="avatar">f</div><div class="name-block"><h1 class="page-name" id="pageName">Facebook Page</h1><div class="subline">Public page · Posts and updates</div></div><div class="head-actions"><button class="button primary" type="button">＋ Follow</button></div></div><div class="tabs"><div class="tab selected">Posts</div><div class="tab">About</div><div class="tab">Photos</div><div class="tab">Videos</div><div class="tab">More⌄</div></div></div></div>
-    <div class="layout"><aside><div class="card"><h2>Intro</h2><div class="intro" id="intro">Updates and posts from this public page.</div><div id="aboutRows"></div></div><div class="card"><h2>Photos</h2><div class="status">Photos shared by this page appear in the post feed.</div></div></aside><section><div class="card"><div class="feed-head"><h2>Posts</h2><button class="button" id="refresh" type="button">↻&nbsp; Refresh</button></div><div class="status" id="status">Loading posts…</div></div><div id="feed"><div class="card skeleton" aria-label="Loading posts"></div></div></section></div>
+    <div class="page-card"><div class="cover" id="cover"><span id="coverLabel">PAGE</span></div><div class="page-head"><div class="identity"><div class="avatar" id="avatar">f</div><div class="name-block"><h1 class="page-name" id="pageName">Facebook Page</h1><div class="subline">Public page · Posts and updates</div></div></div></div></div>
+    <div class="layout"><aside><div class="card"><h2>Intro</h2><div class="intro" id="intro">Updates and posts from this public page.</div></div></aside><section><div class="card"><div class="feed-head"><h2>Posts</h2><button class="button" id="refresh" type="button">↻&nbsp; Refresh</button></div><div class="status" id="status">Loading posts…</div></div><div id="feed"><div class="card skeleton" aria-label="Loading posts"></div></div></section></div>
     <footer>Public page preview · Data loaded from the configured Apify record</footer>
   </main>
 <script>
@@ -116,7 +115,6 @@
       const carousel=makeCarousel(imageUrls(p));if(carousel)article.append(carousel);
       const likes=first(p.likes,p.likesCount,p.reactions,p.reactionCount);const commentsCount=first(p.commentsCount,p.commentCount,p.numComments,Array.isArray(p.comments)?p.comments.length:undefined);const shares=first(p.shares,p.sharesCount,p.shareCount);
       if(likes!==undefined||commentsCount!==undefined||shares!==undefined){const stats=document.createElement('div');stats.className='post-stats';const left=likes!==undefined?`👍 ${asText(likes)}`:'';const right=[commentsCount!==undefined?`${asText(commentsCount)} comments`:'',shares!==undefined?`${asText(shares)} shares`:''].filter(Boolean).join(' · ');stats.textContent=`${left}${left&&right?' ':''}${right}`;article.append(stats);}
-      const actions=document.createElement('div');actions.className='post-actions';actions.innerHTML='<div class="post-action">♧ Like</div><div class="post-action">▢ Comment</div><div class="post-action">↗ Share</div>';article.append(actions);
       addComments(article,p);feed.append(article);
     });
   }
