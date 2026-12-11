@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0866ff">
+  <meta name="description" content="A simple public page and post feed.">
+  <title>Facebook Page</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#1c1e21;background:#f0f2f5;font-synthesis:none;text-rendering:optimizeLegibility;--blue:#0866ff;--muted:#65676b;--line:#e4e6eb;--card:#fff;--shadow:0 1px 2px #0000001a}
+    *{box-sizing:border-box}body{margin:0}.topbar{height:58px;background:#fff;box-shadow:0 1px 4px #0002;display:flex;align-items:center;gap:12px;padding:0 max(calc((100vw - 1200px)/2),18px);position:sticky;top:0;z-index:5}.brand{width:40px;height:40px;border-radius:50%;background:var(--blue);color:white;display:grid;place-items:center;font-size:27px;font-weight:bold}.search{height:40px;border-radius:24px;background:#f0f2f5;padding:0 16px;display:flex;align-items:center;color:var(--muted);max-width:290px;width:100%;font-size:14px}.topnav{margin-left:auto;display:flex;gap:8px}.navitem{width:90px;height:42px;border-radius:8px;display:grid;place-items:center;color:#606770;font-size:20px}.navitem.active{color:var(--blue);border-bottom:3px solid var(--blue);border-radius:0}.shell{max-width:1000px;margin:18px auto;padding:0 16px}.page-card,.card{background:var(--card);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}.cover{height:270px;background:linear-gradient(130deg,#dce8f8,#a9c5e8 55%,#d1d9e8);position:relative;display:grid;place-items:center;color:#ffffffa8;font-size:72px;font-weight:700;letter-spacing:8px}.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0002,transparent 55%)}.cover-label{position:relative;z-index:1}.page-head{padding:0 24px 12px}.identity{display:flex;align-items:flex-end;gap:17px;min-height:110px;border-bottom:1px solid var(--line);padding-bottom:16px}.avatar{width:126px;height:126px;flex:none;margin-top:-42px;border:4px solid white;border-radius:50%;background:#e4e6eb;color:#606770;display:grid;place-items:center;font-size:44px;overflow:hidden;position:relative;z-index:2}.avatar img{width:100%;height:100%;object-fit:cover}.name-block{padding:0 0 7px;min-width:0}.page-name{font-size:30px;font-weight:750;margin:0 0 5px;overflow-wrap:anywhere}.subline{font-size:15px;color:var(--muted)}.head-actions{margin-left:auto;display:flex;gap:9px;padding-bottom:8px}.button{border:0;border-radius:6px;padding:10px 15px;font-size:15px;font-weight:650;background:#e4e6eb;color:#1c1e21;cursor:pointer}.button.primary{background:var(--blue);color:white}.tabs{display:flex;gap:4px;overflow:auto;white-space:nowrap}.tab{padding:16px 13px;color:var(--muted);font-size:15px;font-weight:650}.tab.selected{color:var(--blue);border-bottom:3px solid var(--blue)}.layout{display:grid;grid-template-columns: minmax(270px, .8fr) minmax(0,1.3fr);gap:16px;margin-top:16px;align-items:start}.card{padding:17px;margin-bottom:16px}.card h2{font-size:20px;margin:0 0 14px}.intro{font-size:15px;line-height:1.45;overflow-wrap:anywhere}.about-row{padding:11px 0;border-top:1px solid var(--line);font-size:14px;color:#444}.about-row strong{display:block;color:#1c1e21;margin-bottom:4px}.feed-head{display:flex;align-items:center;justify-content:space-between}.feed-head h2{margin:0}.status{font-size:13px;color:var(--muted);margin:7px 0 0}.post{margin-top:14px}.post-top{display:flex;align-items:center;gap:10px}.mini-avatar{width:42px;height:42px;background:#e4e6eb;border-radius:50%;display:grid;place-items:center;color:#606770;font-weight:bold;overflow:hidden;flex:none}.mini-avatar img{width:100%;height:100%;object-fit:cover}.post-author{font-size:15px;font-weight:700}.post-time{font-size:13px;color:var(--muted);margin-top:3px}.post-text{font-size:15px;line-height:1.45;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.post-media{width:calc(100% + 34px);max-width:none;margin:0 -17px;max-height:520px;object-fit:contain;background:#f0f2f5;display:block}.post-stats{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;padding:11px 0;border-bottom:1px solid var(--line)}.post-actions{display:grid;grid-template-columns:repeat(3,1fr);padding-top:7px}.post-action{text-align:center;padding:8px 0;color:var(--muted);font-weight:600;font-size:14px}.empty,.error{padding:22px;text-align:center;color:var(--muted);line-height:1.5}.error{color:#b42318}.skeleton{height:150px;background:linear-gradient(90deg,#f0f2f5,#fafafa,#f0f2f5);border-radius:8px;animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.55}}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+    @media(max-width:700px){.topbar{padding:0 12px}.topnav{display:none}.shell{margin-top:10px;padding:0 10px}.cover{height:175px;font-size:48px}.page-head{padding:0 14px 8px}.identity{align-items:center;gap:12px;min-height:93px}.avatar{width:84px;height:84px;margin-top:-25px;font-size:32px}.page-name{font-size:22px}.subline{font-size:13px}.head-actions{display:none}.tabs{margin:0 -14px;padding:0 7px}.tab{padding:14px 10px;font-size:14px}.layout{grid-template-columns:1fr;gap:0;margin-top:12px}.layout aside{order:2}.layout section{order:1}.card{padding:15px}.post-media{width:calc(100% + 30px);margin:0 -15px}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="brand" aria-label="Page">f</div><div class="search">⌕&nbsp; Search this page</div><nav class="topnav" aria-label="Main navigation"><div class="navitem">⌂</div><div class="navitem">▣</div><div class="navitem">▶</div><div class="navitem active">▤</div></nav></header>
+  <main class="shell">
+    <div class="page-card">
+      <div class="cover" id="cover"><span class="cover-label">PAGE</span></div>
+      <div class="page-head">
+        <div class="identity"><div class="avatar" id="avatar">f</div><div class="name-block"><h1 class="page-name" id="pageName">Facebook Page</h1><div class="subline" id="pageSub">Public page · Posts and updates</div></div><div class="head-actions"><button class="button primary" type="button">＋ Follow</button><button class="button" type="button">···</button></div></div>
+        <div class="tabs"><div class="tab selected">Posts</div><div class="tab">About</div><div class="tab">Photos</div><div class="tab">Videos</div><div class="tab">More⌄</div></div>
+      </div>
+    </div>
+    <div class="layout">
+      <aside><div class="card"><h2>Intro</h2><div class="intro" id="intro">Updates and posts from this public page.</div><div id="aboutRows"></div></div><div class="card"><h2>Photos</h2><div class="status">Photos shared by this page appear in the post feed.</div></div></aside>
+      <section><div class="card"><div class="feed-head"><h2>Posts</h2><button class="button" id="refresh" type="button">↻&nbsp; Refresh</button></div><div class="status" id="status">Loading posts…</div></div><div id="feed"><div class="card skeleton" aria-label="Loading posts"></div></div></section>
+    </div>
+    <footer>Public page preview · Data loaded from the configured dataset</footer>
+  </main>
+<script>
+  // Note: because this is a static site, the dataset URL (including its signature) is visible to visitors.
+  const DATASET_URL = 'https://api.apify.com/v2/datasets/dov0NGp4uHbVVGe7g/items?signature=MC4xNzk4MjI3MTA4MTkyLlJQMTBXa1d1WGZwSUVERXFvTlVD';
+  const $ = (id) => document.getElementById(id);
+  const first = (...values) => values.find(v => v !== undefined && v !== null && v !== '');
+  const text = (value) => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  const arr = (value) => Array.isArray(value) ? value : value ? [value] : [];
+  function pickImage(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) return pickImage(value[0]);
+    return first(value.url, value.src, value.imageUrl, value.thumbnailUrl, value.displayUrl, '');
+  }
+  function postText(p) {
+    return text(first(p.text, p.postText, p.message, p.caption, p.content, p.description, p.story, ''));
+  }
+  function postImage(p) {
+    return pickImage(first(p.images, p.image, p.media, p.photo, p.attachments, p.videoThumbnail, ''));
+  }
+  function dateLabel(p) {
+    const value = first(p.time, p.date, p.timestamp, p.createdAt, p.publishedAt, '');
+    if (!value) return 'Recent post';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? text(value) : date.toLocaleString(undefined, {dateStyle:'medium',timeStyle:'short'});
+  }
+  function setImage(el, url, fallback) {
+    if (!url) { el.textContent = fallback; return; }
+    const img = document.createElement('img'); img.src = url; img.alt = ''; img.loading = 'lazy';
+    img.onerror = () => { el.replaceChildren(document.createTextNode(fallback)); };
+    el.replaceChildren(img);
+  }
+  function renderPosts(items) {
+    const feed = $('feed'); feed.replaceChildren();
+    if (!items.length) { feed.innerHTML = '<div class="card empty">No posts were found in the dataset.</div>'; return; }
+    items.forEach((p) => {
+      if (!p || typeof p !== 'object') p = {text:p};
+      const page = text(first(p.pageName, p.page, p.authorName, p.name, $('pageName').textContent));
+      const article = document.createElement('article'); article.className = 'card post';
+      const top = document.createElement('div'); top.className='post-top';
+      const icon = document.createElement('div'); icon.className='mini-avatar';
+      setImage(icon, pickImage(first(p.profilePicture, p.profilePic, p.pageProfilePicture, p.avatar)), (page[0] || 'P').toUpperCase());
+      const meta = document.createElement('div');
+      const author = document.createElement('div'); author.className='post-author'; author.textContent=page || 'Page';
+      const when = document.createElement('div'); when.className='post-time'; when.textContent=dateLabel(p);
+      meta.append(author,when); top.append(icon,meta); article.append(top);
+      const body = postText(p); if (body) { const content=document.createElement('div'); content.className='post-text'; content.textContent=body; article.append(content); }
+      const imgUrl = postImage(p);
+      if (imgUrl) { const img=document.createElement('img'); img.className='post-media'; img.src=imgUrl; img.alt='Post attachment'; img.loading='lazy'; img.onerror=()=>img.remove(); article.append(img); }
+      const likes = first(p.likes, p.likesCount, p.reactions, p.reactionCount);
+      const comments = first(p.comments, p.commentsCount, p.commentCount);
+      const shares = first(p.shares, p.sharesCount, p.shareCount);
+      const stats=document.createElement('div'); stats.className='post-stats';
+      const stat=(v,label)=> v===undefined ? '' : `${text(v)} ${label}`;
+      stats.innerHTML = `<span>👍 ${escapeHtml(stat(likes,''))}</span><span>${escapeHtml(stat(comments,'comments'))}${shares!==undefined?' · '+escapeHtml(stat(shares,'shares')):''}</span>`;
+      if (likes !== undefined || comments !== undefined || shares !== undefined) article.append(stats);
+      const actions=document.createElement('div'); actions.className='post-actions'; actions.innerHTML='<div class="post-action">♧ Like</div><div class="post-action">▢ Comment</div><div class="post-action">↗ Share</div>'; article.append(actions);
+      feed.append(article);
+    });
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function getRecords(data) {
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === 'object') {
+      for (const key of ['items','posts','data','results','feed']) if (Array.isArray(data[key])) return data[key];
+      return [data];
+    }
+    return [];
+  }
+  function applyPageInfo(items, raw) {
+    const sample = items.find(x => x && typeof x === 'object') || (raw && !Array.isArray(raw) ? raw : {});
+    const name=first(sample.pageName, sample.pageTitle, sample.page, sample.authorName, sample.ownerName, sample.name);
+    if (typeof name === 'string' && name.length < 160) $('pageName').textContent=name;
+    const bio=first(sample.pageDescription, sample.about, sample.bio, sample.description);
+    if (typeof bio === 'string' && bio.length < 1200) $('intro').textContent=bio;
+    const avatar=pickImage(first(sample.pageProfilePicture, sample.profilePicture, sample.profilePic, sample.avatar));
+    if (avatar) setImage($('avatar'),avatar,'f');
+    const cover=pickImage(first(sample.coverPhoto, sample.coverImage, sample.pageCover));
+    if (cover) { $('cover').style.backgroundImage=`linear-gradient(0deg,#0002,transparent 55%),url("${cover.replace(/["\\]/g,'')}")`; $('cover').style.backgroundSize='cover'; $('cover').style.backgroundPosition='center'; $('cover').querySelector('.cover-label').textContent=''; }
+    const rows=[];
+    for (const [label,keys] of [['Followers',['followers','followersCount','likesCount']],['Website',['website','websiteUrl']],['Category',['category','pageCategory']]]) {
+      const v=first(...keys.map(k=>sample[k])); if (v !== undefined) rows.push([label,text(v)]);
+    }
+    $('aboutRows').replaceChildren(...rows.map(([label,value])=>{const el=document.createElement('div');el.className='about-row';const strong=document.createElement('strong');strong.textContent=label;el.append(strong,document.createTextNode(value));return el;}));
+  }
+  async function load() {
+    $('status').textContent='Loading posts…'; $('feed').innerHTML='<div class="card skeleton" aria-label="Loading posts"></div>';
+    $('refresh').disabled=true;
+    try {
+      const response=await fetch(DATASET_URL,{headers:{'Accept':'application/json'}});
+      if (!response.ok) throw new Error(`Dataset request failed (${response.status}).`);
+      const raw=await response.json(); const items=getRecords(raw);
+      applyPageInfo(items,raw); renderPosts(items);
+      $('status').textContent=`${items.length} ${items.length===1?'post':'posts'} · Loaded from dataset`;
+    } catch (error) {
+      $('status').textContent='Could not load the dataset';
+      $('feed').innerHTML=`<div class="card error">${escapeHtml(error.message || 'An unexpected error occurred.')}<br><span class="status">Check the dataset URL, access permissions, and whether the API allows browser requests (CORS).</span></div>`;
+    } finally { $('refresh').disabled=false; }
+  }
+  $('refresh').addEventListener('click',load); load();
+</script>
+</body>
+</html>
