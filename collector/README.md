@@ -1,6 +1,6 @@
-# NWP Facebook collector (TypeScript prototype)
+# NWP Facebook collector and archive data
 
-A local, human-assisted Playwright prototype for building a small archive of selected public post permalinks.
+A local, human-assisted Playwright collector and Meta oEmbed resolver for the static archive viewer in the repository root.
 
 This first iteration deliberately does **not** crawl or scrape the Page. It opens Facebook in a persistent local browser profile; you browse normally, copy a post permalink, and enter it into the terminal. It stores the permalink and optional description/date as JSONL.
 
@@ -73,7 +73,7 @@ Results are stored separately in `archive/oembed.jsonl`; the original `posts.jso
 
 The resolver uses sequential requests and does not attempt to bypass login, access controls, or Meta restrictions. Embed HTML is untrusted third-party content: the website must render it using Facebook's supported embed mechanism, not inject arbitrary HTML without appropriate controls.
 
-## Current limitations
+## Static archive viewer\n\nThe repository-root `index.html` reads `archive/posts.jsonl` and `archive/oembed.jsonl` from this directory. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The viewer displays archive metadata and loads Facebook's official embed SDK only after a visitor clicks **Load embed**. It does not inject the API-returned HTML.\n\n## Current limitations
 
 - Post discovery and permalink selection are manual.
 - It does not download media, comments, reactions, or post text.
