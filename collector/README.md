@@ -27,6 +27,21 @@ npm start
 
 The first run opens Chromium. Log in manually if required. The browser profile is saved under `browser-profile/` and is excluded from Git. Do not copy it into the repository or share it.
 
+
+## Inspect Page DOM while scrolling
+
+The experimental DOM inspector scans the rendered page while you scroll normally. It records newly encountered permalinks matching the NWP post path or Facebook Reel path, then captures a bounded snapshot of the permalink's ancestor elements, nearby `time` elements, and date-like `title` / `aria-label` attributes.
+
+Run it from this directory:
+
+```powershell
+npm run inspect
+```
+
+Log in if needed, scroll the Page, then press Enter in the terminal to finish. The output is written locally to `diagnostics/dom-discoveries.jsonl`; that directory is excluded from Git because DOM snapshots may contain personal information. This diagnostic does not modify `archive/posts.jsonl`, collect comments, or publish anything.
+
+The first user-reported observation is recorded in `fixtures/user-dom-observations.jsonl`. It stores the permalink, relative date, and absolute date as supplied; it is not a raw HTML capture. The inspector is exploratory: Facebook's DOM structure may change, and the captured ancestor snapshots must be reviewed before we implement reliable post/date selectors.
+
 ## Publishing to GitHub
 
 The collector saves records locally by default. To commit and push the archive, run:
