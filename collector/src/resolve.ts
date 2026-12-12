@@ -29,7 +29,7 @@ async function main(): Promise<void> {
 
   if (process.argv.includes("--publish")) {
     await publishArchive(
-      ["collector/archive/oembed.jsonl"],
+      ["collector/archive/posts.jsonl", "collector/archive/oembed.jsonl"],
       "chore(archive): update Facebook oEmbed records"
     );
   } else {
