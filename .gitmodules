@@ -1,0 +1,3 @@
+[submodule "collector/fbtool"]
+	path = collector/fbtool
+	url = https://github.com/mharizanov/fbtool.git
