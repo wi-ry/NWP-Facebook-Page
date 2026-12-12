@@ -61,6 +61,12 @@ After collecting post permalinks, run:
 npm run resolve
 ```
 
+To commit and push the resulting `oembed.jsonl` from your current non-default branch:
+
+```powershell
+npm run resolve -- --publish
+```
+
 The resolver calls Meta's Graph API oEmbed endpoints without an access token, using the canonical permalink already in the archive. Post permalinks use `oembed_post`; `/reel/` permalinks use `oembed_video`.
 
 Results are stored separately in `archive/oembed.jsonl`; the original `posts.jsonl` records are never modified. Successful resolutions are cached and skipped on later runs. Failed requests are retained with their error message and retried on the next run. API availability varies by URL format and Meta's access rules, so a failed resolution does not mean the original permalink is invalid.
