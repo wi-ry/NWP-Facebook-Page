@@ -16,7 +16,10 @@ async function runGit(...args: string[]): Promise<string> {
   return stdout.trim();
 }
 
-export async function publishArchive(paths: string[] = [archivePath]): Promise<void> {
+export async function publishArchive(
+  paths: string[] = [archivePath],
+  message = "chore(archive): update Facebook archive data"
+): Promise<void> {
   const branch = await runGit("branch", "--show-current");
 
   if (!branch || branch === "main" || branch === "master") {
@@ -53,7 +56,7 @@ export async function publishArchive(paths: string[] = [archivePath]): Promise<v
   await runGit(
     "commit",
     "-m",
-    "chore(archive): add manually selected Facebook posts"
+    message
   );
 
   await runGit("push", "--set-upstream", "origin", branch);
