@@ -8,8 +8,8 @@ import { openFacebook } from "./browser.js";
 import { normalizeFacebookUrl } from "./archive.js";
 
 const collectorDirectory = fileURLToPath(new URL("../", import.meta.url));
-const outputPath = resolve(collectorDirectory, "diagnostics", "dom-discoveries.jsonl");
-const permalinkPattern = /^https?:\\/\\/(?:www\\.|m\\.)?facebook\\.com\\/(?:nwprogress\\/posts\\/[^/?#]+|reel\\/\\d+)(?:[/?#]|$)/i;
+const diagnosticsDirectory = resolve(collectorDirectory, "diagnostics");
+const outputPath = resolve(diagnosticsDirectory, "dom-discoveries.jsonl");
 
 interface DomDiscovery {
   capturedAt: string;
@@ -37,6 +37,22 @@ interface DomDiscovery {
   }>;
 }
 
+function isTargetPermalink(rawUrl: string): boolean {
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.toLowerCase();
+    const allowedHost = host === "facebook.com" || host === "www.facebook.com" || host === "m.facebook.com";
+    const path = url.pathname.replace(/\/+$/, "");
+
+    return allowedHost && (
+      /^\/nwprogress\/posts\/[^/]+$/i.test(path) ||
+      /^\/reel\/[0-9]+$/i.test(path)
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function main(): Promise<void> {
   const context = await openFacebook();
   const page = context.pages()[0];
@@ -56,18 +72,29 @@ async function main(): Promise<void> {
     try {
       const candidates = await page.evaluate(() => {
         const anchors = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")];
-        const matches = anchors.filter((anchor) =>
-          /^https?:\\/\\/(?:www\\.|m\\.)?facebook\\.com\\/(?:nwprogress\\/posts\\/[^/?#]+|reel\\/\\d+)(?:[/?#]|$)/i.test(anchor.href)
-        );
+        const matches = anchors.filter((anchor) => {
+          try {
+            const url = new URL(anchor.href);
+            const host = url.hostname.toLowerCase();
+            const allowedHost = host === "facebook.com" || host === "www.facebook.com" || host === "m.facebook.com";
+            const path = url.pathname.replace(/\/+$/, "");
+            return allowedHost && (
+              /^\/nwprogress\/posts\/[^/]+$/i.test(path) ||
+              /^\/reel\/[0-9]+$/i.test(path)
+            );
+          } catch {
+            return false;
+          }
+        });
 
         return matches.map((anchor) => {
           const ancestors = [];
           let current: Element | null = anchor;
 
           for (let depth = 0; current && depth < 7; depth++, current = current.parentElement) {
-            const text = (current.innerText || current.textContent || "").trim();
+            const text = (current as HTMLElement).innerText || current.textContent || "";
             const timeElements = [...current.querySelectorAll("time")].map((time) => ({
-              text: (time.innerText || time.textContent || "").trim(),
+              text: (time.textContent || "").trim(),
               dateTime: time.getAttribute("datetime"),
               title: time.getAttribute("title"),
               ariaLabel: time.getAttribute("aria-label")
@@ -80,7 +107,7 @@ async function main(): Promise<void> {
                   element.getAttribute("title") || "",
                   element.textContent || ""
                 ].join(" ");
-                return /\\b(?:ago|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\\b/i.test(value);
+                return /\b(?:ago|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(value);
               })
               .slice(0, 20)
               .map((element) => ({
@@ -95,7 +122,7 @@ async function main(): Promise<void> {
               role: current.getAttribute("role"),
               ariaLabel: current.getAttribute("aria-label"),
               title: current.getAttribute("title"),
-              text: text.slice(0, 1600),
+              text: text.trim().slice(0, 1600),
               timeElements,
               dateLikeAttributes,
               outerHtml: current.outerHTML.slice(0, 5000)
@@ -107,7 +134,7 @@ async function main(): Promise<void> {
       });
 
       for (const candidate of candidates) {
-        if (!permalinkPattern.test(candidate.href)) continue;
+        if (!isTargetPermalink(candidate.href)) continue;
 
         let canonicalUrl: string;
         try {
@@ -131,7 +158,7 @@ async function main(): Promise<void> {
           ...ancestor.dateLikeAttributes.map((item) => item.ariaLabel || item.title || item.text)
         ]).filter(Boolean);
 
-        console.log("\\nNEW POST:", canonicalUrl);
+        console.log("\nNEW POST:", canonicalUrl);
         console.log("Date candidates:", [...new Set(dateCandidates)]);
         console.log("Captured ancestor DOM levels:", candidate.ancestors.length);
       }
@@ -145,10 +172,10 @@ async function main(): Promise<void> {
   const terminal = createInterface({ input: stdin, output: stdout });
 
   try {
-    console.log("\\nDOM discovery is running. Scroll the Facebook Page normally.");
+    console.log("\nDOM discovery is running. Scroll the Facebook Page normally.");
     console.log("Only matching NWP post and Reel permalinks are recorded.");
     console.log("For each new permalink, the diagnostic captures nearby date metadata and a bounded ancestor DOM snapshot.");
-    console.log("Press Enter here when you have finished scrolling. Do not use --publish for this diagnostic.");
+    console.log("Press Enter here when you have finished scrolling. This diagnostic never publishes or changes the archive.");
 
     let finished = false;
     const finishPrompt = terminal.question("Waiting for you to finish... ").then(() => {
@@ -167,11 +194,11 @@ async function main(): Promise<void> {
     await context.close();
   }
 
-  await mkdir(resolve(collectorDirectory, "diagnostics"), { recursive: true });
+  await mkdir(diagnosticsDirectory, { recursive: true });
   const lines = [...discoveries.values()].map((item) => JSON.stringify(item));
-  await writeFile(outputPath, lines.length ? `${lines.join("\\n")}\\n` : "", "utf8");
+  await writeFile(outputPath, lines.length ? \`${lines.join("\n")}}\n\` : "", "utf8");
 
-  console.log(`\\nSaved ${discoveries.size} unique discoveries to ${outputPath}.`);
+  console.log(\`\nSaved ${discoveries.size}} unique discoveries to ${outputPath}}.\`);
   console.log("This is diagnostic DOM evidence only; it does not modify the archive or publish anything.");
 }
 
