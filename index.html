@@ -3,134 +3,303 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0866ff">
-  <meta name="description" content="Public page posts and photos">
-  <title>Facebook Page</title>
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="An independent index of public posts from the New Westminster Progress Facebook Page.">
+  <title>New Westminster Progress — Post Archive</title>
   <style>
-    :root{font-family:Arial,Helvetica,sans-serif;color:#1c1e21;background:#f0f2f5;--blue:#0866ff;--muted:#65676b;--line:#e4e6eb}*{box-sizing:border-box}body{margin:0}.topbar{height:58px;background:#fff;box-shadow:0 1px 4px #0002;display:flex;align-items:center;gap:12px;padding:0 max(calc((100vw - 1200px)/2),18px);position:sticky;top:0;z-index:5}.brand{width:40px;height:40px;border-radius:50%;background:var(--blue);color:white;display:grid;place-items:center;font-size:27px;font-weight:bold}.search{height:40px;border-radius:24px;background:#f0f2f5;padding:0 16px;display:flex;align-items:center;color:var(--muted);max-width:290px;width:100%;font-size:14px}.topnav{margin-left:auto;display:flex;gap:8px}.navitem{width:90px;height:42px;display:grid;place-items:center;color:#606770;font-size:20px}.navitem.active{color:var(--blue);border-bottom:3px solid var(--blue)}.shell{max-width:1000px;margin:18px auto;padding:0 16px}.page-card,.card{background:#fff;border-radius:10px;box-shadow:0 1px 2px #0001;overflow:hidden}.cover{height:270px;background:linear-gradient(130deg,#dce8f8,#a9c5e8 55%,#d1d9e8);display:grid;place-items:center;color:#ffffffa8;font-size:64px;font-weight:700;letter-spacing:8px;background-size:cover;background-position:center}.page-head{padding:0 24px 12px}.identity{display:flex;align-items:flex-end;gap:17px;min-height:110px;border-bottom:1px solid var(--line);padding-bottom:16px}.avatar{width:126px;height:126px;flex:none;margin-top:-42px;border:4px solid white;border-radius:50%;background:#e4e6eb;color:#606770;display:grid;place-items:center;font-size:44px;overflow:hidden;position:relative;z-index:2}.avatar img,.mini-avatar img{width:100%;height:100%;object-fit:cover}.name-block{padding:0 0 7px;min-width:0}.page-name{font-size:30px;font-weight:750;margin:0 0 5px;overflow-wrap:anywhere}.subline{font-size:15px;color:var(--muted)}.head-actions{margin-left:auto;padding-bottom:8px}.button{border:0;border-radius:6px;padding:10px 15px;font-size:15px;font-weight:650;background:#e4e6eb;color:#1c1e21;cursor:pointer}.button:disabled{opacity:.55;cursor:wait}.button.primary{background:var(--blue);color:#fff}.tabs{display:flex;gap:4px;overflow:auto;white-space:nowrap}.tab{padding:16px 13px;color:var(--muted);font-size:15px;font-weight:650}.tab.selected{color:var(--blue);border-bottom:3px solid var(--blue)}.layout{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.3fr);gap:16px;margin-top:16px;align-items:start}.card{padding:17px;margin-bottom:16px}.card h2{font-size:20px;margin:0 0 14px}.intro{font-size:15px;line-height:1.45;overflow-wrap:anywhere}.about-row{padding:11px 0;border-top:1px solid var(--line);font-size:14px;color:#444}.about-row strong{display:block;color:#1c1e21;margin-bottom:4px}.feed-head{display:flex;align-items:center;justify-content:space-between}.feed-head h2{margin:0}.status{font-size:13px;color:var(--muted);margin:7px 0 0}.post{margin-top:14px}.post-top{display:flex;align-items:center;gap:10px}.mini-avatar{width:42px;height:42px;background:#e4e6eb;border-radius:50%;display:grid;place-items:center;color:#606770;font-weight:bold;overflow:hidden;flex:none}.post-author{font-size:15px;font-weight:700}.post-time{font-size:13px;color:var(--muted);margin-top:3px}.post-text{font-size:15px;line-height:1.45;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.carousel{width:calc(100% + 34px);margin:0 -17px;position:relative;background:#18191a;display:grid;place-items:center;min-height:120px}.carousel img{width:100%;height:min(65vh,620px);min-height:120px;object-fit:contain;display:block}.carousel-nav{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}.carousel-button{pointer-events:auto;border:0;border-radius:50%;width:40px;height:40px;background:#fffffff0;color:#1c1e21;font-size:22px;cursor:pointer;box-shadow:0 1px 5px #0004}.carousel-button:disabled{visibility:hidden}.carousel-count{position:absolute;right:12px;top:12px;background:#0009;color:white;font-size:12px;padding:5px 9px;border-radius:14px}.carousel-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}.carousel-dot{border:0;border-radius:50%;width:7px;height:7px;padding:0;background:#ffffff80;cursor:pointer}.carousel-dot.active{background:#fff;transform:scale(1.25)}.post-stats{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;padding:11px 0;}.post-actions{display:grid;grid-template-columns:repeat(3,1fr);padding-top:7px}.post-action{text-align:center;padding:8px 0;color:var(--muted);font-weight:600;font-size:14px}.comments{border-top:1px solid var(--line);margin-top:9px;padding-top:10px}.comments summary{cursor:pointer;list-style:none;color:#606770;font-size:14px;font-weight:650;padding:7px 0}.comments summary::-webkit-details-marker{display:none}.comments summary:after{content:'⌄';float:right}.comments[open] summary:after{content:'⌃'}.comment{display:flex;gap:8px;margin:10px 0;align-items:flex-start}.comment-avatar{width:32px;height:32px;flex:none;border-radius:50%;background:#e4e6eb;display:grid;place-items:center;color:#606770;font-size:13px;font-weight:bold;overflow:hidden}.comment-bubble{background:#f0f2f5;border-radius:16px;padding:9px 12px;min-width:0;max-width:100%}.comment-author{font-weight:700;font-size:13px;margin-bottom:4px}.comment-text{font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.comment-time{font-size:12px;color:var(--muted);margin:4px 0 0 10px}.empty,.error{padding:22px;text-align:center;color:var(--muted);line-height:1.5}.error{color:#b42318}.skeleton{height:150px;background:linear-gradient(90deg,#f0f2f5,#fafafa,#f0f2f5);border-radius:8px;animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.55}}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}@media(max-width:700px){.topbar{padding:0 12px}.topnav{display:none}.shell{margin-top:10px;padding:0 10px}.cover{height:175px;font-size:48px}.page-head{padding:0 14px 8px}.identity{align-items:center;gap:12px;min-height:93px}.avatar{width:84px;height:84px;margin-top:-25px;font-size:32px}.page-name{font-size:22px}.subline{font-size:13px}.head-actions{display:none}.tabs{margin:0 -14px;padding:0 7px}.tab{padding:14px 10px;font-size:14px}.layout{grid-template-columns:1fr;gap:0;margin-top:12px}.layout aside{order:2}.layout section{order:1}.card{padding:15px}.carousel{width:calc(100% + 30px);margin:0 -15px}.carousel img{height:min(60vh,480px)}.carousel-button{width:34px;height:34px}}
+    :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+    a{color:var(--accent)}button,input,select{font:inherit}
+    .site-header{background:#172554;color:#fff;border-bottom:4px solid #d7a94b}
+    .header-inner{max-width:1080px;margin:auto;padding:28px 24px 25px}
+    .eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:750;color:#c8d8f3}
+    h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
+    .tagline{color:#dbe5f5;margin:0;max-width:650px}
+    main{max-width:1080px;margin:28px auto;padding:0 24px 56px}
+    .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
+    .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
+    .intro p{color:var(--muted);margin:0;max-width:680px;font-size:.94rem}
+    .stats{display:flex;gap:10px;flex-wrap:wrap}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:90px}
+    .stat strong{display:block;font-size:1.25rem;line-height:1.2}.stat span{color:var(--muted);font-size:.75rem}
+    .toolbar{display:flex;gap:12px;align-items:center;margin:20px 0 16px}
+    .search{flex:1;min-width:160px;border:1px solid #d0d5dd;border-radius:9px;padding:11px 13px;background:#fff}
+    .sort{border:1px solid #d0d5dd;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}
+    .result-count{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+    .feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+    .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
+    .post-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+    .avatar{width:42px;height:42px;border-radius:50%;background:#eaf1fc;color:#1d4582;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.3rem;font-weight:bold;flex:none}
+    .author{font-weight:700;font-size:.94rem}.date{font-size:.78rem;color:var(--muted)}
+    .kind{margin-left:auto;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#475467;background:#f2f4f7;border-radius:20px;padding:5px 8px}
+    .description{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;font-size:.94rem}
+    .embed-shell{border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
+    .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
+    .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
+    .embed-frame{max-width:100%;overflow:auto}.embed-frame iframe{max-width:100%}
+    .post-footer{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .post-footer a{font-size:.84rem;font-weight:650;text-decoration:none}.post-footer a:hover{text-decoration:underline}
+    .source-note{font-size:.73rem;color:var(--muted)}
+    .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
+    .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
+    footer{max-width:1080px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.stats{margin-top:15px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <div class="page-card"><div class="cover" id="cover"><span id="coverLabel">PAGE</span></div><div class="page-head"><div class="identity"><div class="avatar" id="avatar">f</div><div class="name-block"><h1 class="page-name" id="pageName">Facebook Page</h1><div class="subline">Public page · Posts and updates</div></div></div></div></div>
-    <div class="layout"><aside><div class="card"><h2>Intro</h2><div class="intro" id="intro">Updates and posts from this public page.</div></div></aside><section><div class="card"><div class="feed-head"><h2>Posts</h2><button class="button" id="refresh" type="button">↻&nbsp; Refresh</button></div><div class="status" id="status">Loading posts…</div></div><div id="feed"><div class="card skeleton" aria-label="Loading posts"></div></div></section></div>
-    <footer>Public page preview · Data loaded from the configured Apify record</footer>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="eyebrow">Independent public-post index</div>
+      <h1>New Westminster Progress</h1>
+      <p class="tagline">A browsable archive of selected public posts from the New Westminster Progress Facebook Page.</p>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="archive-heading">
+      <div>
+        <h2 id="archive-heading">Post archive</h2>
+        <p>This site indexes links and displays Facebook's own embedded posts when you choose to load them. It is not affiliated with or endorsed by the Page or Meta.</p>
+      </div>
+      <div class="stats" aria-label="Archive statistics">
+        <div class="stat"><strong id="post-total">—</strong><span>Posts indexed</span></div>
+        <div class="stat"><strong id="embed-total">—</strong><span>Embeds available</span></div>
+      </div>
+    </section>
+    <div class="notice">Facebook embeds contact Facebook only when you select “Load embed”. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
+    <div class="toolbar">
+      <label class="sr-only" for="search">Search archive</label>
+      <input class="search" id="search" type="search" placeholder="Search descriptions or Facebook links…" autocomplete="off">
+      <label class="sr-only" for="sort">Sort posts</label>
+      <select class="sort" id="sort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+    <p class="result-count" id="result-count" aria-live="polite">Loading archive…</p>
+    <section class="feed" id="feed" aria-label="Archived posts">
+      <div class="state">Loading the post archive…</div>
+    </section>
   </main>
+  <footer>
+    <p>Archive records are maintained independently. Post descriptions and publication dates are shown only when recorded by the archive maintainer. Facebook is a trademark of Meta Platforms, Inc.</p>
+  </footer>
+  <div id="fb-root"></div>
 <script>
-  // Static sites expose this signed URL in browser source and network requests.
-  const DATASET_URL = 'https://api.apify.com/v2/key-value-stores/ukR8WZVg1wpOF1JOR/records/nwprogress!2Fnwprogress_posts_with_images.json?signature=12g35biHaOxmmIXhjRJyd';
-  const $ = id => document.getElementById(id);
-  const first = (...values) => values.find(v => v !== undefined && v !== null && v !== '');
-  const asText = value => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
-  function records(data) {
-    if (Array.isArray(data)) return data;
-    if (!data || typeof data !== 'object') return [];
-    for (const key of ['nwprogress_posts_with_images','posts','items','data','results','feed','records']) {
-      if (Array.isArray(data[key])) return data[key];
-      if (data[key] && typeof data[key] === 'object') { const nested=records(data[key]); if(nested.length)return nested; }
-    }
-    const values=Object.values(data);
-    if(values.length===1&&values[0]&&typeof values[0]==='object')return records(values[0]);
-    return [data];
-  }
-  function isImageUrl(value){return typeof value==='string'&&(/^(https?:)?\/\//i.test(value)||/^data:image\//i.test(value));}
-  function imageUrls(post) {
-    if(Array.isArray(post.images)){
-      const found=[],seen=new Set();
-      post.images.forEach(image=>{
-        const url=typeof image==='string'?image:image&&[image.publicUrl,image.facebookCdnUrl,image.url,image.src,image.file].find(isImageUrl);
-        if(isImageUrl(url)&&!seen.has(url)){seen.add(url);found.push(url);}
-      });
-      return found;
-    }
-    const found=[],seen=new Set();
-    const add=v=>{if(isImageUrl(v)&&!seen.has(v)){seen.add(v);found.push(v);}};
-    const walk=(value,context=false,depth=0)=>{
-      if(depth>8||value==null)return;
-      if(typeof value==='string'){if(context)add(value);return;}
-      if(Array.isArray(value)){value.forEach(item=>walk(item,context,depth+1));return;}
-      if(typeof value!=='object')return;
-      for(const [key,child] of Object.entries(value)){
-        if(key==='media')continue;
-        const imageField=/image|photo|picture|media|attachment|thumbnail|visual|graphic/i.test(key);
-        if(typeof child==='string'&&isImageUrl(child)){if(imageField||context)add(child);}
-        else if(child&&typeof child==='object')walk(child,context||imageField,depth+1);
+(() => {
+  "use strict";
+  const POSTS_URL = "./collector/archive/posts.jsonl";
+  const OEMBED_URL = "./collector/archive/oembed.jsonl";
+  const PAGE_NAME = "New Westminster Progress";
+  const state = { posts: [], embeds: new Map(), sdkPromise: null };
+  const elements = {
+    feed: document.getElementById("feed"),
+    search: document.getElementById("search"),
+    sort: document.getElementById("sort"),
+    resultCount: document.getElementById("result-count"),
+    postTotal: document.getElementById("post-total"),
+    embedTotal: document.getElementById("embed-total")
+  };
+
+  function parseJsonLines(source, label) {
+    return source.split(/\r?\n/).flatMap((line, index) => {
+      if (!line.trim()) return [];
+      try {
+        const value = JSON.parse(line);
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+          throw new Error("Expected a JSON object.");
+        }
+        return [value];
+      } catch (error) {
+        throw new Error(label + " line " + (index + 1) + ": " + error.message);
       }
-    };
-    walk(post);return found;
-  }
-  function postText(p){const v=first(p.text,p.postText,p.message,p.caption,p.content,p.description,p.story,p.post,'');return v&&typeof v==='object'?asText(first(v.text,v.message,v.caption,'')):asText(v);}
-  function dateLabel(p){const v=first(p.time,p.date,p.timestamp,p.createdAt,p.publishedAt,p.datePublished,'');if(!v)return 'Recent post';const d=new Date(v);return Number.isNaN(d.getTime())?asText(v):d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});}
-  function setImage(el,url,fallback){if(!url){el.textContent=fallback;return;}const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>el.replaceChildren(document.createTextNode(fallback));el.replaceChildren(img);}
-  function makeCarousel(urls) {
-    if(!urls.length)return null;
-    const box=document.createElement('div');box.className='carousel';box.setAttribute('role','region');box.setAttribute('aria-label',`Post images, ${urls.length} images`);
-    const img=document.createElement('img');img.src=urls[0];img.alt=`Post image 1 of ${urls.length}`;img.loading='lazy';img.onerror=()=>{img.alt='Image could not be loaded';img.removeAttribute('src');};box.append(img);
-    if(urls.length>1){
-      let current=0;
-      const count=document.createElement('span');count.className='carousel-count';
-      const nav=document.createElement('div');nav.className='carousel-nav';
-      const previous=document.createElement('button');previous.type='button';previous.className='carousel-button';previous.textContent='‹';previous.setAttribute('aria-label','Previous image');
-      const next=document.createElement('button');next.type='button';next.className='carousel-button';next.textContent='›';next.setAttribute('aria-label','Next image');nav.append(previous,next);
-      const dots=document.createElement('div');dots.className='carousel-dots';const dotButtons=[];
-      urls.forEach((_,index)=>{const dot=document.createElement('button');dot.type='button';dot.className='carousel-dot';dot.setAttribute('aria-label',`Show image ${index+1}`);dot.addEventListener('click',()=>show(index));dots.append(dot);dotButtons.push(dot);});
-      function show(index){current=(index+urls.length)%urls.length;img.src=urls[current];img.alt=`Post image ${current+1} of ${urls.length}`;count.textContent=`${current+1} / ${urls.length}`;dotButtons.forEach((dot,i)=>{dot.classList.toggle('active',i===current);dot.setAttribute('aria-current',i===current?'true':'false');});}
-      previous.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));box.append(nav,count,dots);show(0);
-    }
-    return box;
-  }
-  function commentList(value,depth=0){
-    if(depth>5||value==null)return [];
-    if(Array.isArray(value))return value;
-    if(typeof value==='object'){
-      for(const key of ['comments','items','data','results','replies','edges'])if(value[key]!==undefined){const result=commentList(value[key],depth+1);if(result.length)return result;}
-      if(value.node)return commentList(value.node,depth+1);
-      if(first(value.text,value.message,value.commentText,value.content))return [value];
-    }
-    return [];
-  }
-  function commentText(comment){if(typeof comment==='string'||typeof comment==='number')return String(comment);return asText(first(comment.text,comment.message,comment.commentText,comment.content,comment.body,comment.description,''));}
-  function commentAuthor(comment){const author=first(comment.author,comment.user,comment.profile,comment.owner);if(typeof author==='string')return author;if(author&&typeof author==='object')return asText(first(author.name,author.fullName,author.username,author.title));return asText(first(comment.authorName,comment.userName,comment.name,comment.username,''));}
-  function commentDate(comment){const value=first(comment.date,comment.timestamp,comment.createdAt,comment.publishedAt,comment.time);if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?asText(value):date.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});}
-  function commentCount(post,source){return first(post.commentsCount,post.commentCount,post.numComments,typeof post.comments==='number'||typeof post.comments==='string'?post.comments:Array.isArray(post.comments)?post.comments.length:undefined,Array.isArray(post.topComments)?post.topComments.length:undefined,source&&typeof source==='object'&&!Array.isArray(source)?first(source.total,source.count,source.totalCount):undefined);}
-  function addComments(article,p){
-    const sources=[p.topComments,p.comments,p.postComments,p.commentData,p.commentList,p.replies,p.commentsData];
-    const source=sources.find(value=>commentList(value).length)||sources.find(value=>value!==undefined&&value!==null);
-    const list=commentList(source);
-    const count=commentCount(p,source);
-    if(!list.length&&count===undefined)return;
-    const details=document.createElement('details');details.className='comments';
-    const summary=document.createElement('summary');summary.textContent=`Comments${count!==undefined?` (${count})`:''}`;details.append(summary);
-    if(list.length){
-      list.forEach(raw=>{
-        const c=raw&&raw.node?raw.node:raw;const message=commentText(c);if(!message)return;
-        const row=document.createElement('div');row.className='comment';const avatar=document.createElement('div');avatar.className='comment-avatar';
-        const rawAvatar=first(c.profilePicture,c.profilePic,c.avatar,c.profileImage);const avatarUrl=typeof rawAvatar==='string'?rawAvatar:rawAvatar&&first(rawAvatar.url,rawAvatar.src);
-        const authorName=commentAuthor(c)||'Page visitor';
-        if(avatarUrl)setImage(avatar,avatarUrl,(authorName[0]||'P').toUpperCase());else avatar.textContent=(authorName[0]||'P').toUpperCase();
-        const group=document.createElement('div');const bubble=document.createElement('div');bubble.className='comment-bubble';const author=document.createElement('div');author.className='comment-author';author.textContent=authorName;const text=document.createElement('div');text.className='comment-text';text.textContent=message;bubble.append(author,text);group.append(bubble);
-        const when=commentDate(c);if(when){const time=document.createElement('div');time.className='comment-time';time.textContent=when;group.append(time);}row.append(avatar,group);details.append(row);
-      });
-    }else{const note=document.createElement('div');note.className='status';note.textContent='The response includes a comment count but no comment text.';details.append(note);}
-    article.append(details);
-  }
-  function renderPosts(items){
-    const feed=$('feed');feed.replaceChildren();if(!items.length){feed.innerHTML='<div class="card empty">No posts were found in the Apify record.</div>';return;}
-    items.forEach(item=>{
-      const p=item&&typeof item==='object'?item:{text:item};const page=asText(first(p.pageName,p.page,p.authorName,p.ownerName,p.name,$('pageName').textContent))||'Page';
-      const article=document.createElement('article');article.className='card post';const top=document.createElement('div');top.className='post-top';const icon=document.createElement('div');icon.className='mini-avatar';
-      const avatar=first(p.profilePicture,p.profilePic,p.pageProfilePicture,p.avatar,p.profileImage);setImage(icon,typeof avatar==='string'?avatar:avatar&&first(avatar.url,avatar.src),page[0].toUpperCase());
-      const meta=document.createElement('div');const author=document.createElement('div');author.className='post-author';author.textContent=page;const when=document.createElement('div');when.className='post-time';when.textContent=dateLabel(p);meta.append(author,when);top.append(icon,meta);article.append(top);
-      const body=postText(p);if(body){const content=document.createElement('div');content.className='post-text';content.textContent=body;article.append(content);}
-      const carousel=makeCarousel(imageUrls(p));if(carousel)article.append(carousel);
-      const likes=first(p.likes,p.likesCount,p.reactions,p.reactionCount);const commentsCount=commentCount(p,p.topComments);const shares=first(p.shares,p.sharesCount,p.shareCount);
-      if(likes!==undefined||commentsCount!==undefined||shares!==undefined){const stats=document.createElement('div');stats.className='post-stats';const parts=[];if(likes!==undefined)parts.push(`${asText(likes)} 👍`);if(commentsCount!==undefined)parts.push(`${asText(commentsCount)} comments`);if(shares!==undefined)parts.push(`${asText(shares)} shares`);stats.textContent=parts.join(' · ');article.append(stats);}
-      addComments(article,p);feed.append(article);
     });
   }
-  function applyPageInfo(items){const p=items.find(x=>x&&typeof x==='object')||{};const name=first(p.pageName,p.pageTitle,p.authorName,p.ownerName);if(typeof name==='string'&&name.length<160)$('pageName').textContent=name;const bio=first(p.pageDescription,p.about,p.bio);if(typeof bio==='string'&&bio.length<1200)$('intro').textContent=bio;const avatar=first(p.pageProfilePicture,p.profilePicture,p.profilePic,p.avatar);if(avatar)setImage($('avatar'),typeof avatar==='string'?avatar:first(avatar.url,avatar.src),'f');const cover=first(p.coverPhoto,p.coverImage,p.pageCover);const coverUrl=typeof cover==='string'?cover:cover&&first(cover.url,cover.src);if(coverUrl){$('cover').style.backgroundImage=`linear-gradient(0deg,#0002,transparent 55%),url("${coverUrl.replace(/["\\]/g,'')}")`;$('coverLabel').textContent='';}}
-  async function load(){ $('status').textContent='Loading posts…';$('feed').innerHTML='<div class="card skeleton" aria-label="Loading posts"></div>';$('refresh').disabled=true;try{const response=await fetch(DATASET_URL,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error(`Apify request failed (${response.status}).`);const raw=await response.json();const items=records(raw);applyPageInfo(items);renderPosts(items);$('status').textContent=`${items.length} ${items.length===1?'post':'posts'} · Loaded from Apify`;}catch(error){$('status').textContent='Could not load the Apify record';const message=String(error.message||'Unexpected error').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));$('feed').innerHTML=`<div class="card error">${message}<br><span class="status">Confirm the signed URL is valid and that the Apify API permits browser requests (CORS).</span></div>`;}finally{$('refresh').disabled=false;}}
-  $('refresh').addEventListener('click',load);load();
+
+  function validFacebookUrl(value) {
+    try {
+      const url = new URL(value);
+      return (url.protocol === "https:" || url.protocol === "http:") &&
+        ["facebook.com", "www.facebook.com", "m.facebook.com"].includes(url.hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+
+  function isReel(url) {
+    return new URL(url).pathname.startsWith("/reel/");
+  }
+
+  function timestamp(post) {
+    const value = post.publishedDate || post.addedAt;
+    const parsed = value ? Date.parse(value) : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function formatDate(post) {
+    if (!post.publishedDate) return "Publication date not recorded";
+    const parsed = new Date(post.publishedDate + "T00:00:00");
+    if (Number.isNaN(parsed.getTime())) return "Publication date not recorded";
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(parsed);
+  }
+
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function loadFacebookSdk() {
+    if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
+    if (state.sdkPromise) return state.sdkPromise;
+    state.sdkPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v22.0";
+      script.async = true;
+      script.defer = true;
+      script.crossOrigin = "anonymous";
+      script.onload = () => {
+        const started = Date.now();
+        const check = () => {
+          if (window.FB && window.FB.XFBML) resolve(window.FB);
+          else if (Date.now() - started > 10000) reject(new Error("Facebook's embed SDK did not initialise."));
+          else window.setTimeout(check, 50);
+        };
+        check();
+      };
+      script.onerror = () => reject(new Error("Facebook's embed SDK could not be loaded."));
+      document.head.append(script);
+    }).catch(error => {
+      state.sdkPromise = null;
+      throw error;
+    });
+    return state.sdkPromise;
+  }
+
+  async function activateEmbed(container, post, button) {
+    button.disabled = true;
+    button.textContent = "Loading…";
+    try {
+      await loadFacebookSdk();
+      const frame = makeElement("div", "embed-frame");
+      const plugin = makeElement("div", isReel(post.url) ? "fb-video" : "fb-post");
+      plugin.setAttribute("data-href", post.url);
+      plugin.setAttribute("data-width", "auto");
+      plugin.setAttribute("data-show-text", "true");
+      plugin.setAttribute("data-allowfullscreen", "true");
+      frame.append(plugin);
+      container.replaceChildren(frame);
+      window.FB.XFBML.parse(frame);
+      button.remove();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Try loading again";
+      const message = makeElement("p", "source-note", error.message);
+      container.append(message);
+    }
+  }
+
+  function createPostCard(post, index) {
+    const article = makeElement("article", "post");
+    const head = makeElement("div", "post-head");
+    const avatar = makeElement("div", "avatar", "NW");
+    avatar.setAttribute("aria-hidden", "true");
+    const authorBlock = makeElement("div");
+    authorBlock.append(
+      makeElement("div", "author", PAGE_NAME),
+      makeElement("div", "date", formatDate(post))
+    );
+    const kind = makeElement("span", "kind", isReel(post.url) ? "Reel" : "Post");
+    head.append(avatar, authorBlock, kind);
+    article.append(head);
+
+    if (post.description) article.append(makeElement("p", "description", post.description));
+
+    const embed = state.embeds.get(post.url);
+    if (embed && embed.status === "resolved") {
+      const shell = makeElement("div", "embed-shell");
+      const placeholder = makeElement("div", "embed-placeholder");
+      placeholder.append(
+        makeElement("span", "embed-label", isReel(post.url) ? "Facebook video embed" : "Facebook post embed")
+      );
+      const button = makeElement("button", "embed-button", "Load embed");
+      button.type = "button";
+      button.addEventListener("click", () => activateEmbed(shell, post, button));
+      placeholder.append(button);
+      shell.append(placeholder);
+      article.append(shell);
+    } else {
+      article.append(makeElement("p", "source-note", "Facebook embed is not available in this archive record."));
+    }
+
+    const footer = makeElement("div", "post-footer");
+    const link = makeElement("a", "", "Open original on Facebook ↗");
+    link.href = post.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const added = post.addedAt ? new Date(post.addedAt) : null;
+    const addedText = added && !Number.isNaN(added.getTime())
+      ? "Added " + new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(added)
+      : "Archive record " + (index + 1);
+    footer.append(link, makeElement("span", "source-note", addedText));
+    article.append(footer);
+    return article;
+  }
+
+  function render() {
+    const query = elements.search.value.trim().toLocaleLowerCase();
+    const direction = elements.sort.value === "oldest" ? 1 : -1;
+    const filtered = state.posts
+      .filter(post => !query || (post.description || "").toLocaleLowerCase().includes(query) || post.url.toLocaleLowerCase().includes(query))
+      .sort((left, right) => direction * (timestamp(left) - timestamp(right)));
+
+    elements.feed.replaceChildren();
+    elements.resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts");
+    if (!filtered.length) {
+      elements.feed.append(makeElement("div", "state", state.posts.length ? "No posts match your search." : "The archive does not contain any posts yet."));
+      return;
+    }
+    filtered.forEach((post, index) => elements.feed.append(createPostCard(post, index)));
+  }
+
+  async function loadArchive() {
+    try {
+      const [postsResponse, embedsResponse] = await Promise.all([
+        fetch(POSTS_URL, { headers: { Accept: "application/x-ndjson, text/plain" } }),
+        fetch(OEMBED_URL, { headers: { Accept: "application/x-ndjson, text/plain" } })
+      ]);
+      if (!postsResponse.ok) throw new Error("Could not load posts.jsonl (HTTP " + postsResponse.status + ").");
+      if (!embedsResponse.ok) throw new Error("Could not load oembed.jsonl (HTTP " + embedsResponse.status + ").");
+      const [postsText, embedsText] = await Promise.all([postsResponse.text(), embedsResponse.text()]);
+      const posts = parseJsonLines(postsText, "posts.jsonl");
+      const embeds = parseJsonLines(embedsText, "oembed.jsonl");
+
+      state.posts = posts.filter(post =>
+        typeof post.url === "string" && validFacebookUrl(post.url) &&
+        (post.description === null || typeof post.description === "string") &&
+        (post.publishedDate === null || typeof post.publishedDate === "string")
+      );
+      state.embeds = new Map(embeds
+        .filter(embed => typeof embed.url === "string" && embed.status === "resolved" && typeof embed.html === "string")
+        .map(embed => [embed.url, embed]));
+
+      elements.postTotal.textContent = String(state.posts.length);
+      elements.embedTotal.textContent = String(state.posts.filter(post => state.embeds.has(post.url)).length);
+      render();
+    } catch (error) {
+      elements.postTotal.textContent = "—";
+      elements.embedTotal.textContent = "—";
+      elements.resultCount.textContent = "Archive could not be loaded";
+      elements.feed.replaceChildren(makeElement("div", "state", error.message + " Check that both JSONL files are committed to the deployed site."));
+    }
+  }
+
+  elements.search.addEventListener("input", render);
+  elements.sort.addEventListener("change", render);
+  loadArchive();
+})();
 </script>
 </body>
 </html>
