@@ -61,7 +61,7 @@ After collecting post permalinks, run:
 npm run resolve
 ```
 
-To commit and push the resulting `oembed.jsonl` from your current non-default branch:
+To commit and push both the source post archive and the resulting `oembed.jsonl` from your current non-default branch:
 
 ```powershell
 npm run resolve -- --publish
