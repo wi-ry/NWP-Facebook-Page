@@ -2,6 +2,8 @@
 
 A static, searchable archive of selected public Facebook posts. The site is served from this repository and uses Facebook's supported embed SDK to display live posts.
 
+View the published archive at [https://wi-ry.github.io/NewWest-FB-Archives/](https://wi-ry.github.io/NewWest-FB-Archives/).
+
 ## View locally
 
 From the repository root, start a static HTTP server:
@@ -26,8 +28,6 @@ The archive displays the NWP Page and the Mayor of New Westminster's Facebook pr
 The local collector uses [fbtool](https://github.com/mharizanov/fbtool) to read both feeds and export records to separate JSONL archives. Collection requires Python, Google Chrome, and a manually authenticated Facebook browser profile. See [collector/README.md](collector/README.md) for setup, collection, and optional publishing instructions.
 
 ## GitHub Pages
-
-View the published archive at [https://wi-ry.github.io/NWP-Facebook-Page/](https://wi-ry.github.io/NWP-Facebook-Page/).
 
 The workflow in `.github/workflows/pages.yml` deploys on pushes to `main` or can be run manually from GitHub Actions. It publishes `index.html`, `assets/`, and both JSONL archives. Merge changes to `main` for the normal deployment.
 

@@ -1,4 +1,4 @@
-name: Release NWP site
+name: Release NewWest-FB-Archives
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           cp -R assets _site/assets
           cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
           cp collector/archive/profile-61597455809774.jsonl _site/collector/archive/profile-61597455809774.jsonl
-          archive="nwp-site-${tag}.zip"
+          archive="newwest-fb-archives-${tag}.zip"
           (cd _site && zip -qr "../${archive}" .)
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "archive=${archive}" >> "$GITHUB_OUTPUT"
@@ -42,5 +42,5 @@ jobs:
           gh release create "$tag" \
             "${{ steps.package.outputs.archive }}" \
             --target "$GITHUB_SHA" \
-            --title "NWP Site ${tag}" \
+            --title "NewWest FB Archives ${tag}" \
             --generate-notes
