@@ -178,7 +178,12 @@
     return state.sdkPromise;
   }
 
-  function embedWidth(url) {\n    const record = state.embeds.get(url);\n    return record && Number.isFinite(record.width) ? record.width : (isReel(url) ? 500 : 552);\n  }\n\n  async function activateEmbed(container, post, button) {
+  function embedWidth(url) {
+    const record = state.embeds.get(url);
+    return record && Number.isFinite(record.width) ? record.width : (isReel(url) ? 500 : 552);
+  }
+
+  async function activateEmbed(container, post, button) {
     button.disabled = true;
     button.textContent = "Loading…";
     try {
