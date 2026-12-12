@@ -26,6 +26,8 @@ The local collector uses [fbtool](https://github.com/mharizanov/fbtool) to read 
 
 ## GitHub Pages
 
+View the published archive at [https://wi-ry.github.io/NWP-Facebook-Page/](https://wi-ry.github.io/NWP-Facebook-Page/).
+
 The workflow in `.github/workflows/pages.yml` deploys on pushes to `main` or can be run manually from GitHub Actions. It publishes only `index.html`, `assets/`, and `collector/archive/posts.jsonl`. Merge changes to `main` for the normal deployment.
 
 Each push to `main` also creates a GitHub Release with an automatically incremented SemVer patch tag (`v0.1.0`, `v0.1.1`, and so on). The release includes a ZIP of the static site files.
