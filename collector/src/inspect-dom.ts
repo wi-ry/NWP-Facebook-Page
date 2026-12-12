@@ -196,9 +196,9 @@ async function main(): Promise<void> {
 
   await mkdir(diagnosticsDirectory, { recursive: true });
   const lines = [...discoveries.values()].map((item) => JSON.stringify(item));
-  await writeFile(outputPath, lines.length ? \`${lines.join("\n")}}\n\` : "", "utf8");
+  await writeFile(outputPath, lines.length ? lines.join("\n") + "\n" : "", "utf8");
 
-  console.log(\`\nSaved ${discoveries.size}} unique discoveries to ${outputPath}}.\`);
+  console.log("\nSaved " + discoveries.size + " unique discoveries to " + outputPath + ".");
   console.log("This is diagnostic DOM evidence only; it does not modify the archive or publish anything.");
 }
 
