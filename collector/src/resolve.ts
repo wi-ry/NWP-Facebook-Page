@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { loadArchive } from "./archive.js";
 import { loadOEmbedArchive, saveOEmbedArchive } from "./oembed-archive.js";
 import { resolveOEmbed } from "./oembed.js";
+import { publishArchive } from "./git.js";
 
 const collectorDirectory = fileURLToPath(new URL("../", import.meta.url));
 const archivePath = resolve(collectorDirectory, "archive", "posts.jsonl");
@@ -25,6 +26,12 @@ async function main(): Promise<void> {
   console.log(`oEmbed results: ${resolved} resolved, ${failed} failed, ${skipped} previously resolved.`);
   console.log(`Saved results to ${oEmbedArchivePath}.`);
   if (failed > 0) console.log("Failed records are retained and will be retried on the next run.");
+
+  if (process.argv.includes("--publish")) {
+    await publishArchive(["collector/archive/oembed.jsonl"]);
+  } else {
+    console.log('Local-only run. Add "-- --publish" to commit and push the oEmbed archive from a non-default branch.');
+  }
 }
 
 main().catch((error: unknown) => {
