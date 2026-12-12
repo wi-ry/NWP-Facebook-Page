@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import {
+  loadArchive,
+  normalizeFacebookUrl,
+  saveArchive,
+  validatePublishedDate
+} from "../src/archive.js";
+import type { ArchivePost } from "../src/types.js";
+
+test("normalizes a Facebook permalink and removes tracking parameters", () => {
+  assert.equal(
+    normalizeFacebookUrl("https://m.facebook.com/nwprogress/posts/123/?ref=share#top"),
+    "https://www.facebook.com/nwprogress/posts/123"
+  );
+});
+
+test("rejects non-Facebook URLs and the Page homepage", () => {
+  assert.throws(() => normalizeFacebookUrl("https://example.com/post"));
+  assert.throws(() => normalizeFacebookUrl("https://www.facebook.com/nwprogress/"));
+});
+
+test("validates optional publication dates", () => {
+  assert.equal(validatePublishedDate("2026-12-12"), "2026-12-12");
+  assert.equal(validatePublishedDate(""), null);
+  assert.throws(() => validatePublishedDate("2026-02-30"));
+  assert.throws(() => validatePublishedDate("12/12/2026"));
+});
+
+test("saves and reloads archive records without duplicates", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nwp-collector-"));
+  const filePath = join(directory, "posts.jsonl");
+
+  const post: ArchivePost = {
+    url: "https://www.facebook.com/nwprogress/posts/123",
+    description: "Example post",
+    publishedDate: "2026-12-12",
+    addedAt: "2026-12-12T00:00:00.000Z",
+    source: "manual"
+  };
+
+  try {
+    await saveArchive(filePath, new Map([[post.url, post]]));
+
+    const raw = await readFile(filePath, "utf8");
+    assert.equal(raw.trim().split("\n").length, 1);
+
+    const loaded = await loadArchive(filePath);
+    assert.deepEqual(loaded.get(post.url), post);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

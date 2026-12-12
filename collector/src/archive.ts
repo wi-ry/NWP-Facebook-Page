@@ -1,0 +1,126 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import type { ArchivePost } from "./types.js";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
+  if (!isRecord(value)) {
+    throw new Error(`Archive line ${lineNumber} must contain a JSON object.`);
+  }
+
+  const { url, description, publishedDate, addedAt, source } = value;
+
+  if (
+    typeof url !== "string" ||
+    !(description === null || typeof description === "string") ||
+    !(publishedDate === null || typeof publishedDate === "string") ||
+    typeof addedAt !== "string" ||
+    source !== "manual"
+  ) {
+    throw new Error(`Archive line ${lineNumber} has an invalid record shape.`);
+  }
+
+  return { url, description, publishedDate, addedAt, source };
+}
+
+export async function loadArchive(
+  filePath: string
+): Promise<Map<string, ArchivePost>> {
+  const posts = new Map<string, ArchivePost>();
+
+  let contents: string;
+
+  try {
+    contents = await readFile(filePath, "utf8");
+  } catch (error) {
+    if (isRecord(error) && error.code === "ENOENT") {
+      return posts;
+    }
+
+    throw error;
+  }
+
+  const lines = contents.split(/\r?\n/);
+
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) continue;
+
+    let parsed: unknown;
+
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      throw new Error(`Invalid JSON on archive line ${index + 1}.`);
+    }
+
+    const post = parseArchivePost(parsed, index + 1);
+    posts.set(post.url, post);
+  }
+
+  return posts;
+}
+
+export async function saveArchive(
+  filePath: string,
+  posts: Map<string, ArchivePost>
+): Promise<void> {
+  await mkdir(dirname(filePath), { recursive: true });
+
+  const contents = [...posts.values()]
+    .sort((left, right) => left.url.localeCompare(right.url))
+    .map((post) => JSON.stringify(post))
+    .join("\n");
+
+  await writeFile(filePath, contents ? `${contents}\n` : "", "utf8");
+}
+
+export function normalizeFacebookUrl(rawUrl: string): string {
+  let url: URL;
+
+  try {
+    url = new URL(rawUrl.trim());
+  } catch {
+    throw new Error("Please enter a valid URL.");
+  }
+
+  const allowedHosts = new Set([
+    "facebook.com",
+    "www.facebook.com",
+    "m.facebook.com"
+  ]);
+
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    !allowedHosts.has(url.hostname.toLowerCase())
+  ) {
+    throw new Error("URL must be an HTTP(S) Facebook URL.");
+  }
+
+  if (!url.pathname || url.pathname === "/") {
+    throw new Error("Please enter a post permalink, not the Page homepage.");
+  }
+
+  // Drop tracking query parameters and fragments while retaining the permalink path.
+  return `https://www.facebook.com${url.pathname.replace(/\/+$/, "")}`;
+}
+
+export function validatePublishedDate(value: string): string | null {
+  const trimmed = value.trim();
+
+  if (!trimmed) return null;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    throw new Error("Date must use YYYY-MM-DD format.");
+  }
+
+  const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed) {
+    throw new Error("Please enter a real calendar date.");
+  }
+
+  return trimmed;
+}
