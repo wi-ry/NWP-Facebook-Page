@@ -4,7 +4,6 @@ interface OEmbedResponse {
   html?: unknown;
   provider_name?: unknown;
   provider_url?: unknown;
-  author_name?: unknown;
 }
 
 type FetchFunction = typeof fetch;
@@ -37,7 +36,7 @@ async function readApiError(response: Response): Promise<string> {
 
 export function parseOEmbedRecord(value: unknown, lineNumber: number): OEmbedRecord {
   if (!isRecord(value)) throw new Error(`oEmbed archive line ${lineNumber} must contain a JSON object.`);
-  const { url, status, endpoint, resolvedAt, html, providerName, providerUrl, authorName, error } = value;
+  const { url, status, endpoint, resolvedAt, html, providerName, providerUrl, error } = value;
 
   if (
     typeof url !== "string" ||
@@ -47,11 +46,10 @@ export function parseOEmbedRecord(value: unknown, lineNumber: number): OEmbedRec
     !(html === null || typeof html === "string") ||
     !(providerName === null || typeof providerName === "string") ||
     !(providerUrl === null || typeof providerUrl === "string") ||
-    !(authorName === null || typeof authorName === "string") ||
     !(error === null || typeof error === "string")
   ) throw new Error(`oEmbed archive line ${lineNumber} has an invalid record shape.`);
 
-  return { url, status, endpoint, resolvedAt, html, providerName, providerUrl, authorName, error };
+  return { url, status, endpoint, resolvedAt, html, providerName, providerUrl, error };
 }
 
 export async function resolveOEmbed(
@@ -84,13 +82,12 @@ export async function resolveOEmbed(
         html: data.html as string,
         providerName: readString(data.provider_name),
         providerUrl: readString(data.provider_url),
-        authorName: readString(data.author_name),
         error: null
       });
     } catch (error) {
       records.set(post.url, {
         url: post.url, status: "failed", endpoint, resolvedAt,
-        html: null, providerName: null, providerUrl: null, authorName: null,
+        html: null, providerName: null, providerUrl: null,
         error: error instanceof Error ? error.message : String(error)
       });
     }
