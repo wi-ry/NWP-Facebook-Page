@@ -14,5 +14,9 @@ export interface OEmbedRecord {
   html: string | null;
   providerName: string | null;
   providerUrl: string | null;
+  embedType: string | null;
+  version: string | null;
+  width: number | null;
+  height: number | null;
   error: string | null;
 }
