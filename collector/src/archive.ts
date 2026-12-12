@@ -99,12 +99,15 @@ export function normalizeFacebookUrl(rawUrl: string): string {
     throw new Error("URL must be an HTTP(S) Facebook URL.");
   }
 
-  if (!url.pathname || url.pathname === "/") {
+  const normalizedPath = url.pathname.replace(/\/+$/, "") || "/";
+  const pagePath = "/nwprogress";
+
+  if (normalizedPath === "/" || normalizedPath.toLowerCase() === pagePath) {
     throw new Error("Please enter a post permalink, not the Page homepage.");
   }
 
   // Drop tracking query parameters and fragments while retaining the permalink path.
-  return `https://www.facebook.com${url.pathname.replace(/\/+$/, "")}`;
+  return `https://www.facebook.com${normalizedPath}`;
 }
 
 export function validatePublishedDate(value: string): string | null {
