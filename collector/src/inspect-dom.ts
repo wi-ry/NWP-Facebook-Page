@@ -262,7 +262,17 @@ async function main(): Promise<void> {
         console.log("Nodes containing the header separator:", separatorNodes.length);
       }
     } catch (error) {
-      console.error("DOM scan failed:", error);
+      const message = error instanceof Error ? error.message : String(error);
+      const isNavigationRace =
+        message.includes("Execution context was destroyed") ||
+        message.includes("Cannot find context with specified id") ||
+        message.includes("Target closed");
+
+      // Facebook can navigate or replace its document while a scan is in flight.
+      // The next polling cycle will scan the new execution context.
+      if (!isNavigationRace) {
+        console.error("DOM scan failed:", error);
+      }
     } finally {
       scanInProgress = false;
     }
