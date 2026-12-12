@@ -16,7 +16,7 @@ async function runGit(...args: string[]): Promise<string> {
   return stdout.trim();
 }
 
-export async function publishArchive(): Promise<void> {
+export async function publishArchive(paths: string[] = [archivePath]): Promise<void> {
   const branch = await runGit("branch", "--show-current");
 
   if (!branch || branch === "main" || branch === "master") {
@@ -25,7 +25,8 @@ export async function publishArchive(): Promise<void> {
     );
   }
 
-  await runGit("add", "--", archivePath);
+  if (paths.length === 0) throw new Error("At least one archive path is required.");
+  await runGit("add", "--", ...paths);
 
   let hasChanges = false;
 
