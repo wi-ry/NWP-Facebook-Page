@@ -1,8 +1,6 @@
 # NWP Facebook collector and archive data
 
-A local, human-assisted Playwright collector and Meta oEmbed resolver for the static archive viewer in the repository root.
-
-This first iteration deliberately does **not** crawl or scrape the Page. It opens Facebook in a persistent local browser profile; you browse normally, copy a post permalink, and enter it into the terminal. It stores the permalink and optional description/date as JSONL.
+A local, human-assisted Playwright collector and Meta oEmbed resolver for the static archive viewer in the repository root. The archive writer still uses manually entered records; an experimental DOM inspector now discovers matching post and Reel permalinks while you scroll, and captures nearby DOM evidence for review. It does not yet turn those discoveries into archive records or extract verified publication dates.
 
 Automated collection from Facebook may require prior written permission under Meta's terms. Playwright does not change those requirements. This prototype does not bypass login, CAPTCHA, access controls, or anti-automation measures.
 
