@@ -178,7 +178,7 @@
     return state.sdkPromise;
   }
 
-  async function activateEmbed(container, post, button) {
+  function embedWidth(url) {\n    const record = state.embeds.get(url);\n    return record && Number.isFinite(record.width) ? record.width : (isReel(url) ? 500 : 552);\n  }\n\n  async function activateEmbed(container, post, button) {
     button.disabled = true;
     button.textContent = "Loading…";
     try {
@@ -186,7 +186,7 @@
       const frame = makeElement("div", "embed-frame");
       const plugin = makeElement("div", isReel(post.url) ? "fb-video" : "fb-post");
       plugin.setAttribute("data-href", post.url);
-      plugin.setAttribute("data-width", "auto");
+      plugin.setAttribute("data-width", String(embedWidth(post.url)));
       plugin.setAttribute("data-show-text", "true");
       plugin.setAttribute("data-allowfullscreen", "true");
       frame.append(plugin);
