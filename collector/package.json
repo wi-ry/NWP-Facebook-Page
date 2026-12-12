@@ -10,7 +10,8 @@
     "start": "tsx src/index.ts",
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "resolve": "tsx src/resolve.ts"
+    "resolve": "tsx src/resolve.ts",
+    "inspect": "tsx src/inspect-dom.ts"
   },
   "dependencies": {
     "playwright": "^1.57.0"
