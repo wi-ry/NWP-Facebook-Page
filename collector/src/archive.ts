@@ -135,7 +135,18 @@ export function normalizeFacebookUrl(rawUrl: string): string {
     throw new Error("Please enter a post permalink, not the Page homepage.");
   }
 
-  // Drop tracking query parameters and fragments while retaining the permalink path.
+  if (normalizedPath.toLowerCase() === "/permalink.php") {
+    const storyFbid = url.searchParams.get("story_fbid");
+    const profileId = url.searchParams.get("id");
+    if (!storyFbid || !profileId) {
+      throw new Error("Please enter a valid Facebook post permalink.");
+    }
+
+    const query = new URLSearchParams({ story_fbid: storyFbid, id: profileId });
+    return `https://www.facebook.com/permalink.php?${query.toString()}`;
+  }
+
+  // Drop tracking query parameters and fragments from path-based permalinks.
   return `https://www.facebook.com${normalizedPath}`;
 }
 

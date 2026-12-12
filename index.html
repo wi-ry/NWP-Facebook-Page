@@ -4,30 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
-  <meta name="description" content="An independent index of public posts from NWP.">
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/cropped-Facon-32x32.png">
-  <title>NWP — Post Archive</title>
+  <meta name="description" content="An independent archive of selected public Facebook posts.">
+  <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
+  <title>Facebook Post Archive</title>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
     a{color:var(--accent)}button,input,select{font:inherit}
     .site-header{background:#172554;color:#fff;border-bottom:4px solid #d7a94b}
-    .header-inner{max-width:1080px;margin:auto;padding:28px 24px 25px}
+    .header-inner{max-width:1440px;margin:auto;padding:28px 24px 25px}
     .eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:750;color:#c8d8f3}
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
-    .site-logo{display:block;width:min(100%,300px);height:auto;padding:6px 10px;background:#fff;border-radius:8px}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
-    main{max-width:1080px;margin:28px auto;padding:0 24px 56px}
+    main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
     .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
     .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
-    .intro p{color:var(--muted);margin:0;max-width:680px;font-size:.94rem}
-    .stats{display:flex;gap:10px;flex-wrap:wrap}
-    .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:90px}
-    .stat strong{display:block;font-size:1.25rem;line-height:1.2}.stat span{color:var(--muted);font-size:.75rem}
-    .toolbar{display:flex;gap:12px;align-items:center;margin:20px 0 16px}
+    .intro p{color:var(--muted);margin:0;font-size:.94rem}
+    .archive-tabs{display:none}
+    .archives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+    .archive-column{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px}
+    .archive-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .archive-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.55rem;margin:0}
+    .archive-description{color:var(--muted);font-size:.82rem;margin:4px 0 12px}
+    .toolbar{display:flex;gap:8px;align-items:center;margin:12px 0}
+    .date-filters{display:flex;gap:8px;margin:0 0 12px}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    .search{flex:1;min-width:160px;border:1px solid #d0d5dd;border-radius:9px;padding:11px 13px;background:#fff}
-    .sort{border:1px solid #d0d5dd;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}
+    .search{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff}
+    .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
+    .date-filter{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}
+    .pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0}
+    .pagination[hidden]{display:none}
+    .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
+    .pagination-button:disabled{opacity:.5;cursor:not-allowed}
+    .pagination-label{font-size:.82rem;color:var(--muted);text-align:center}
     .result-count{color:var(--muted);font-size:.85rem;margin:0 0 14px}
     .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
     .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
@@ -40,18 +49,19 @@
     .comment-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
     .comment{background:#f8fafc;border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
     .comment-author{font-weight:700}
-    .embed-shell{border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
+    .embed-shell{width:578px;max-width:100%;border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
-    .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .embed-frame{max-width:100%;overflow:auto}.embed-frame iframe{max-width:100%}
+    .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
+    .embed-frame{max-width:100%;overflow:hidden}.embed-frame iframe{width:100%!important;max-width:100%}
     .post-footer{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer a{font-size:.84rem;font-weight:650;text-decoration:none}.post-footer a:hover{text-decoration:underline}
     .source-note{font-size:.73rem;color:var(--muted)}
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
-    footer{max-width:1080px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.stats{margin-top:15px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
+    @media(max-width:1380px){.archives{grid-template-columns:1fr}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;border:1px solid #d0d5dd;border-radius:8px;padding:10px 8px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -59,34 +69,110 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="eyebrow">Independent public-post index</div>
-      <h1><img class="site-logo" src="./assets/NWP-Logo-cropped.png" alt="NWP"></h1>
-      <p class="tagline">A browsable archive of selected public posts from the NWP Facebook Page.</p>
+      <h1>Facebook Post Archive</h1>
+      <p class="tagline">A browsable archive of selected public Facebook posts.</p>
     </div>
   </header>
   <main>
     <section class="intro" aria-labelledby="archive-heading">
       <div>
         <h2 id="archive-heading">Post archive</h2>
-        <p>This site indexes links and displays Facebook's own embedded posts as you browse. It is not affiliated with or endorsed by the Page or Meta.</p>
-      </div>
-      <div class="stats" aria-label="Archive statistics">
-        <div class="stat"><strong id="post-total">—</strong><span>Posts indexed</span></div>
+        <p>This site indexes links and displays Facebook's own embedded posts as you browse. It is not affiliated with or endorsed by the Page, profile, or Meta.</p>
       </div>
     </section>
+    <nav class="archive-tabs" aria-label="Choose archive">
+      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-controls="nwp-archive" aria-pressed="true">NWP</button>
+      <button class="archive-tab" type="button" data-archive-tab="profile" aria-controls="profile-archive" aria-pressed="false">Mayor of New Westminster</button>
+    </nav>
     <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
-    <div class="toolbar">
-      <label class="sr-only" for="search">Search archive</label>
-      <input class="search" id="search" type="search" placeholder="Search descriptions or Facebook links…" autocomplete="off">
-      <label class="sr-only" for="sort">Sort posts</label>
-      <select class="sort" id="sort">
-        <option value="newest">Newest first</option>
-        <option value="oldest">Oldest first</option>
-      </select>
+    <div class="archives">
+      <section class="archive-column" id="nwp-archive" data-archive="nwp" aria-labelledby="nwp-heading">
+        <div class="archive-heading">
+          <h2 id="nwp-heading">NWP</h2>
+          <span class="result-count" id="nwp-result-count" aria-live="polite">Loading…</span>
+        </div>
+        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/nwprogress" target="_blank" rel="noopener noreferrer">the NWP Facebook Page</a>.</p>
+        <div class="toolbar">
+          <label class="sr-only" for="nwp-search">Search NWP posts</label>
+          <input class="search" id="nwp-search" type="search" placeholder="Search NWP posts…" autocomplete="off">
+          <label class="sr-only" for="nwp-sort">Sort NWP posts</label>
+          <select class="sort" id="nwp-sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </div>
+        <div class="date-filters">
+          <label class="sr-only" for="nwp-year">Filter NWP posts by year</label>
+          <select class="date-filter year-filter" id="nwp-year">
+            <option value="">All years</option>
+          </select>
+          <label class="sr-only" for="nwp-month">Filter NWP posts by month</label>
+          <select class="date-filter month-filter" id="nwp-month">
+            <option value="">All months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <nav class="pagination" aria-label="NWP post pagination" hidden></nav>
+        <section class="feed" id="nwp-feed" aria-label="NWP archived posts">
+          <div class="state">Loading the NWP archive…</div>
+        </section>
+        <nav class="pagination" aria-label="NWP post pagination" hidden></nav>
+      </section>
+      <section class="archive-column" id="profile-archive" data-archive="profile" aria-labelledby="mayor-heading">
+        <div class="archive-heading">
+          <h2 id="mayor-heading">Mayor of New Westminster</h2>
+          <span class="result-count" id="profile-result-count" aria-live="polite">Loading…</span>
+        </div>
+        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/profile.php?id=61597455809774" target="_blank" rel="noopener noreferrer">the Mayor of New Westminster's Facebook profile</a>.</p>
+        <div class="toolbar">
+          <label class="sr-only" for="profile-search">Search Mayor of New Westminster posts</label>
+          <input class="search" id="profile-search" type="search" placeholder="Search Mayor of New Westminster posts…" autocomplete="off">
+          <label class="sr-only" for="profile-sort">Sort Mayor of New Westminster posts</label>
+          <select class="sort" id="profile-sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </div>
+        <div class="date-filters">
+          <label class="sr-only" for="profile-year">Filter Mayor of New Westminster posts by year</label>
+          <select class="date-filter year-filter" id="profile-year">
+            <option value="">All years</option>
+          </select>
+          <label class="sr-only" for="profile-month">Filter Mayor of New Westminster posts by month</label>
+          <select class="date-filter month-filter" id="profile-month">
+            <option value="">All months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <nav class="pagination" aria-label="Mayor of New Westminster post pagination" hidden></nav>
+        <section class="feed" id="profile-feed" aria-label="Mayor of New Westminster archived posts">
+          <div class="state">Loading the Mayor of New Westminster archive…</div>
+        </section>
+        <nav class="pagination" aria-label="Mayor of New Westminster post pagination" hidden></nav>
+      </section>
     </div>
-    <p class="result-count" id="result-count" aria-live="polite">Loading archive…</p>
-    <section class="feed" id="feed" aria-label="Archived posts">
-      <div class="state">Loading the post archive…</div>
-    </section>
   </main>
   <footer>
     <p>Archive records are maintained independently. Post descriptions and publication dates are shown only when recorded by the archive maintainer. Facebook is a trademark of Meta Platforms, Inc.</p>
@@ -95,15 +181,30 @@
 <script>
 (() => {
   "use strict";
-  const POSTS_URL = "./collector/archive/posts.jsonl";
-  const PAGE_NAME = "NWP";
-  const state = { posts: [], sdkPromise: null, embedObserver: null };
-  const elements = {
-    feed: document.getElementById("feed"),
-    search: document.getElementById("search"),
-    sort: document.getElementById("sort"),
-    resultCount: document.getElementById("result-count"),
-    postTotal: document.getElementById("post-total")
+  const ARCHIVES = {
+    nwp: {
+      label: "NWP Page",
+      postsUrl: "./collector/archive/posts.jsonl",
+      pageName: "NWP",
+      avatar: "./assets/nwp-avatar.jpg"
+    },
+    profile: {
+      label: "Mayor of New Westminster",
+      postsUrl: "./collector/archive/profile-61597455809774.jsonl",
+      pageName: "Mayor of New Westminster",
+      avatar: "./assets/mayor-avatar.jpg"
+    }
+  };
+  const PAGE_SIZE = 10;
+  const mobileArchiveQuery = window.matchMedia("(max-width:720px)");
+  const state = {
+    activeArchive: "nwp",
+    archives: {
+      nwp: { posts: [], error: null, loading: true, page: 1 },
+      profile: { posts: [], error: null, loading: true, page: 1 }
+    },
+    sdkPromise: null,
+    embedObserver: null
   };
 
   function parseJsonLines(source, label) {
@@ -139,6 +240,17 @@
     const value = post.publishedAt || post.publishedDate || post.addedAt;
     const parsed = value ? Date.parse(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function publicationPeriod(post) {
+    for (const value of [post.publishedDate, post.publishedAt]) {
+      if (typeof value !== "string") continue;
+      const match = /^(\d{4})-(\d{2})/.exec(value);
+      if (match && Number(match[2]) >= 1 && Number(match[2]) <= 12) {
+        return { year: match[1], month: match[2] };
+      }
+    }
+    return null;
   }
 
   function formatDate(post) {
@@ -205,8 +317,17 @@
     return state.sdkPromise;
   }
 
-  function embedWidth(url) {
-    return isReel(url) ? 500 : 552;
+  function embedWidth(url, shell) {
+    const preferredWidth = isReel(url) ? 500 : 552;
+    const style = window.getComputedStyle(shell);
+    const horizontalInsets = [
+      style.paddingLeft,
+      style.paddingRight,
+      style.borderLeftWidth,
+      style.borderRightWidth
+    ].reduce((total, value) => total + Number.parseFloat(value || "0"), 0);
+    const availableWidth = Math.floor(shell.getBoundingClientRect().width - horizontalInsets);
+    return Math.max(1, Math.min(preferredWidth, availableWidth));
   }
 
   async function activateEmbed(container, post) {
@@ -216,8 +337,10 @@
       await loadFacebookSdk();
       const frame = makeElement("div", "embed-frame");
       const plugin = makeElement("div", isReel(post.url) ? "fb-video" : "fb-post");
+      const width = embedWidth(post.url, container);
+      frame.style.width = width + "px";
       plugin.setAttribute("data-href", post.url);
-      plugin.setAttribute("data-width", String(embedWidth(post.url)));
+      plugin.setAttribute("data-width", String(width));
       plugin.setAttribute("data-show-text", "true");
       plugin.setAttribute("data-allowfullscreen", "true");
       frame.append(plugin);
@@ -229,37 +352,43 @@
     }
   }
 
-  function observeEmbed(shell, post) {
+  function observeEmbed(shell, post, archiveKey) {
     if (!state.embedObserver) {
       state.embedObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           const target = entry.target;
           const postUrl = target.dataset.postUrl;
-          const post = state.posts.find(item => item.url === postUrl);
+          const archive = state.archives[target.dataset.archive];
+          const post = archive?.posts.find(item => item.url === postUrl);
           if (post) activateEmbed(target, post);
           state.embedObserver.unobserve(target);
         });
       }, { rootMargin: "300px 0px" });
     }
     shell.dataset.postUrl = post.url;
+    shell.dataset.archive = archiveKey;
     state.embedObserver.observe(shell);
   }
 
-  function createPostCard(post, index) {
+  function createPostCard(post, index, archiveKey) {
+    const archive = ARCHIVES[archiveKey];
     const article = makeElement("article", "post");
     const head = makeElement("div", "post-head");
-    const avatar = makeElement("img", "avatar");
-    avatar.src = "./assets/nwp-avatar.jpg";
-    avatar.alt = "";
-    avatar.loading = "lazy";
-    avatar.decoding = "async";
+    if (archive.avatar) {
+      const avatar = makeElement("img", "avatar");
+      avatar.src = archive.avatar;
+      avatar.alt = "";
+      avatar.loading = "lazy";
+      avatar.decoding = "async";
+      head.append(avatar);
+    }
     const authorBlock = makeElement("div");
     authorBlock.append(
-      makeElement("div", "author", PAGE_NAME),
+      makeElement("div", "author", archive.pageName),
       makeElement("div", "date", formatDate(post))
     );
-    head.append(avatar, authorBlock);
+    head.append(authorBlock);
     article.append(head);
 
     if (post.description) article.append(makeElement("p", "description", post.description));
@@ -280,13 +409,14 @@
     }
 
     const shell = makeElement("div", "embed-shell");
+    shell.style.width = "calc(" + (isReel(post.url) ? 500 : 552) + "px + 26px)";
     const placeholder = makeElement("div", "embed-placeholder");
     placeholder.append(
       makeElement("span", "embed-label", isReel(post.url) ? "Loading reel/video embed…" : "Loading Facebook post embed…")
     );
     shell.append(placeholder);
     article.append(shell);
-    observeEmbed(shell, post);
+    observeEmbed(shell, post, archiveKey);
 
     const footer = makeElement("div", "post-footer");
     const link = makeElement("a", "", "Open original on Facebook ↗");
@@ -302,50 +432,205 @@
     return article;
   }
 
-  function render() {
-    const query = elements.search.value.trim().toLocaleLowerCase();
-    const direction = elements.sort.value === "oldest" ? 1 : -1;
-    const filtered = state.posts
-      .filter(post => !query || (post.description || "").toLocaleLowerCase().includes(query) || post.url.toLocaleLowerCase().includes(query))
-      .sort((left, right) => direction * (timestamp(left) - timestamp(right)));
+  function populateYearFilter(archiveKey) {
+    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
+    const yearFilter = column.querySelector(".year-filter");
+    const selectedYear = yearFilter.value;
+    const years = [...new Set(
+      state.archives[archiveKey].posts
+        .map(publicationPeriod)
+        .filter(Boolean)
+        .map(period => period.year)
+    )].sort((left, right) => Number(right) - Number(left));
 
-    elements.feed.replaceChildren();
-    elements.resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts");
-    if (!filtered.length) {
-      elements.feed.append(makeElement("div", "state", state.posts.length ? "No posts match your search." : "The archive does not contain any posts yet."));
-      return;
-    }
-    filtered.forEach((post, index) => elements.feed.append(createPostCard(post, index)));
+    const allYears = makeElement("option", "", "All years");
+    allYears.value = "";
+    yearFilter.replaceChildren(allYears);
+    years.forEach(year => {
+      const option = makeElement("option", "", year);
+      option.value = year;
+      yearFilter.append(option);
+    });
+    yearFilter.value = years.includes(selectedYear) ? selectedYear : "";
   }
 
-  async function loadArchive() {
+  function hidePagination(column) {
+    column.querySelectorAll(".pagination").forEach(nav => {
+      nav.hidden = true;
+      nav.replaceChildren();
+    });
+  }
+
+  function changePage(archiveKey, page, action) {
+    state.archives[archiveKey].page = page;
+    render(archiveKey);
+    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
+    const target = column.querySelector(
+      '.pagination-button[data-action="' + action + '"]:not(:disabled)'
+    ) || column.querySelector(".pagination-button:not(:disabled)");
+    target?.focus();
+  }
+
+  function renderPagination(nav, archiveKey, page, pageCount, total) {
+    nav.replaceChildren();
+    nav.hidden = pageCount <= 1;
+    if (nav.hidden) return;
+
+    const firstPost = (page - 1) * PAGE_SIZE + 1;
+    const lastPost = Math.min(page * PAGE_SIZE, total);
+    const previous = makeElement("button", "pagination-button", "Previous");
+    previous.type = "button";
+    previous.dataset.action = "previous";
+    previous.disabled = page === 1;
+    previous.addEventListener("click", () =>
+      changePage(archiveKey, page - 1, "previous")
+    );
+    const label = makeElement(
+      "span",
+      "pagination-label",
+      "Page " + page + " of " + pageCount + " · " + firstPost + "–" + lastPost + " of " + total
+    );
+    const next = makeElement("button", "pagination-button", "Next");
+    next.type = "button";
+    next.dataset.action = "next";
+    next.disabled = page === pageCount;
+    next.addEventListener("click", () =>
+      changePage(archiveKey, page + 1, "next")
+    );
+    nav.append(previous, label, next);
+  }
+
+  function render(archiveKey) {
+    const archive = state.archives[archiveKey];
+    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
+    const feed = column.querySelector(".feed");
+    const search = column.querySelector(".search");
+    const sort = column.querySelector(".sort");
+    const yearFilter = column.querySelector(".year-filter");
+    const monthFilter = column.querySelector(".month-filter");
+    const resultCount = column.querySelector(".result-count");
+    const query = search.value.trim().toLocaleLowerCase();
+    const direction = sort.value === "oldest" ? 1 : -1;
+    const selectedYear = yearFilter.value;
+    const selectedMonth = monthFilter.value;
+    const filtered = archive.posts
+      .filter(post => !query || (post.description || "").toLocaleLowerCase().includes(query) || post.url.toLocaleLowerCase().includes(query))
+      .filter(post => {
+        const period = publicationPeriod(post);
+        return (!selectedYear || period?.year === selectedYear) &&
+          (!selectedMonth || period?.month === selectedMonth);
+      })
+      .sort((left, right) => direction * (timestamp(left) - timestamp(right)));
+
+    feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
+    feed.replaceChildren();
+    if (archive.error) {
+      hidePagination(column);
+      resultCount.textContent = "Archive unavailable";
+      feed.append(makeElement("div", "state", archive.error + " Check that the corresponding JSONL archive is committed to the deployed site."));
+      return;
+    }
+    if (archive.loading) {
+      hidePagination(column);
+      resultCount.textContent = "Loading…";
+      feed.append(makeElement("div", "state", "Loading the post archive…"));
+      return;
+    }
+    resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts");
+    if (!filtered.length) {
+      hidePagination(column);
+      feed.append(makeElement("div", "state", archive.posts.length ? "No posts match your filters." : "The archive does not contain any posts yet."));
+      return;
+    }
+    const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+    archive.page = Math.min(archive.page, pageCount);
+    const startIndex = (archive.page - 1) * PAGE_SIZE;
+    column.querySelectorAll(".pagination").forEach(nav =>
+      renderPagination(nav, archiveKey, archive.page, pageCount, filtered.length)
+    );
+    filtered
+      .slice(startIndex, startIndex + PAGE_SIZE)
+      .forEach((post, index) => feed.append(createPostCard(post, startIndex + index, archiveKey)));
+  }
+
+  async function loadArchive(archiveKey) {
+    const archive = state.archives[archiveKey];
     try {
-      const postsResponse = await fetch(POSTS_URL, {
+      const postsResponse = await fetch(ARCHIVES[archiveKey].postsUrl, {
         headers: { Accept: "application/x-ndjson, text/plain" }
       });
-      if (!postsResponse.ok) throw new Error("Could not load posts.jsonl (HTTP " + postsResponse.status + ").");
+      if (!postsResponse.ok) throw new Error("Could not load the " + ARCHIVES[archiveKey].label + " archive (HTTP " + postsResponse.status + ").");
       const postsText = await postsResponse.text();
-      const posts = parseJsonLines(postsText, "posts.jsonl");
+      const posts = parseJsonLines(postsText, ARCHIVES[archiveKey].label + " archive");
 
-      state.posts = posts.filter(post =>
+      archive.posts = posts.filter(post =>
         typeof post.url === "string" && validFacebookUrl(post.url) &&
         (post.description === null || typeof post.description === "string") &&
         (post.publishedDate === null || typeof post.publishedDate === "string") &&
         (post.publishedAt === undefined || post.publishedAt === null || typeof post.publishedAt === "string") &&
         validComments(post.comments)
       );
-      elements.postTotal.textContent = String(state.posts.length);
-      render();
+      populateYearFilter(archiveKey);
     } catch (error) {
-      elements.postTotal.textContent = "—";
-      elements.resultCount.textContent = "Archive could not be loaded";
-      elements.feed.replaceChildren(makeElement("div", "state", error.message + " Check that both JSONL files are committed to the deployed site."));
+      archive.error = error.message;
+    } finally {
+      archive.loading = false;
+    }
+    render(archiveKey);
+  }
+
+  function updateArchiveVisibility() {
+    const mobile = mobileArchiveQuery.matches;
+    document.querySelectorAll(".archive-tab").forEach(tab => {
+      const selected = tab.dataset.archiveTab === state.activeArchive;
+      tab.setAttribute("aria-pressed", String(selected));
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.hidden = mobile && !selected;
+    });
+  }
+
+  function activateArchive(archiveKey) {
+    if (state.activeArchive === archiveKey) return;
+    state.activeArchive = archiveKey;
+    updateArchiveVisibility();
+    if (mobileArchiveQuery.matches) {
+      document.getElementById(
+        archiveKey === "nwp" ? "nwp-archive" : "profile-archive"
+      ).scrollIntoView({ block: "start" });
     }
   }
 
-  elements.search.addEventListener("input", render);
-  elements.sort.addEventListener("change", render);
-  loadArchive();
+  const archiveTabs = [...document.querySelectorAll(".archive-tab")];
+  archiveTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activateArchive(tab.dataset.archiveTab));
+    tab.addEventListener("keydown", event => {
+      let nextIndex;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % archiveTabs.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + archiveTabs.length) % archiveTabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = archiveTabs.length - 1;
+      else return;
+      event.preventDefault();
+      archiveTabs[nextIndex].focus();
+      activateArchive(archiveTabs[nextIndex].dataset.archiveTab);
+    });
+  });
+  mobileArchiveQuery.addEventListener("change", updateArchiveVisibility);
+  updateArchiveVisibility();
+
+  Object.keys(ARCHIVES).forEach(archiveKey => {
+    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
+    const resetAndRender = () => {
+      state.archives[archiveKey].page = 1;
+      render(archiveKey);
+    };
+    column.querySelector(".search").addEventListener("input", resetAndRender);
+    column.querySelector(".sort").addEventListener("change", resetAndRender);
+    column.querySelector(".year-filter").addEventListener("change", resetAndRender);
+    column.querySelector(".month-filter").addEventListener("change", resetAndRender);
+    render(archiveKey);
+  });
+  Promise.all(Object.keys(ARCHIVES).map(loadArchive));
 })();
 </script>
 </body>

@@ -24,6 +24,7 @@ jobs:
           cp index.html _site/index.html
           cp -R assets _site/assets
           cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
+          cp collector/archive/profile-61597455809774.jsonl _site/collector/archive/profile-61597455809774.jsonl
           archive="nwp-site-${tag}.zip"
           (cd _site && zip -qr "../${archive}" .)
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"

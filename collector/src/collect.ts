@@ -8,6 +8,7 @@ import { publishArchive } from "./git.js";
 const collectorDirectory = fileURLToPath(new URL("../", import.meta.url));
 const fbtoolDirectory = resolve(collectorDirectory, "fbtool");
 const exportScript = resolve(collectorDirectory, "export-fbtool.py");
+const ensureProfileConfigScript = resolve(collectorDirectory, "ensure-profile-config.py");
 const configTemplate = resolve(collectorDirectory, "fbtool.config.yaml");
 const fbtoolConfig = resolve(fbtoolDirectory, "config.yaml");
 
@@ -42,6 +43,8 @@ async function main(): Promise<void> {
     await copyFile(configTemplate, fbtoolConfig);
   }
 
+  await runPython([ensureProfileConfigScript], collectorDirectory);
+
   if (args.includes("--login")) {
     await runPython(["-m", "fbtool", "login"], fbtoolDirectory);
   } else {
@@ -51,8 +54,11 @@ async function main(): Promise<void> {
 
   if (args.includes("--publish")) {
     await publishArchive(
-      ["collector/archive/posts.jsonl"],
-      "chore(archive): collect Facebook posts with fbtool"
+      [
+        "collector/archive/posts.jsonl",
+        "collector/archive/profile-61597455809774.jsonl"
+      ],
+      "chore(archive): collect Facebook Page posts with fbtool"
     );
   }
 }

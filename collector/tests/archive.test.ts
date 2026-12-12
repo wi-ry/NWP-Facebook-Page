@@ -19,6 +19,19 @@ test("normalizes a Facebook permalink and removes tracking parameters", () => {
   );
 });
 
+test("preserves the required identifiers in legacy Facebook post permalinks", () => {
+  const storyFbid = "pfbid0282hAKiKBJkMg34zTGZR6ytaYRJpxE1X8DJb9jaqzhC3x6zbpzowbfyiG9cob1kZzl";
+  assert.equal(
+    normalizeFacebookUrl(
+      `https://www.facebook.com/permalink.php?story_fbid=${storyFbid}&id=61597455809774&ref=share#top`
+    ),
+    `https://www.facebook.com/permalink.php?story_fbid=${storyFbid}&id=61597455809774`
+  );
+  assert.throws(() =>
+    normalizeFacebookUrl("https://www.facebook.com/permalink.php?id=61597455809774")
+  );
+});
+
 test("rejects non-Facebook URLs and the Page homepage", () => {
   assert.throws(() => normalizeFacebookUrl("https://example.com/post"));
   assert.throws(() => normalizeFacebookUrl("https://www.facebook.com/"));

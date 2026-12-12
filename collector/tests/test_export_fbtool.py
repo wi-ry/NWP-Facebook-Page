@@ -1,0 +1,124 @@
+import importlib.util
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+
+EXPORTER_PATH = Path(__file__).resolve().parents[1] / "export-fbtool.py"
+SPEC = importlib.util.spec_from_file_location("export_fbtool", EXPORTER_PATH)
+export_fbtool = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(export_fbtool)
+
+
+class ExportFbtoolTests(unittest.TestCase):
+    def test_exports_each_page_to_its_own_archive(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            directory = Path(temporary_directory)
+            database_path = directory / "fbtool.db"
+            nwp_path = directory / "posts.jsonl"
+            profile_path = directory / "profile.jsonl"
+            original_archives = export_fbtool.ARCHIVES
+            export_fbtool.ARCHIVES = {
+                "nwprogress": {
+                    "path": nwp_path,
+                    "accept": export_fbtool.is_nwp_post,
+                },
+                "61597455809774": {
+                    "path": profile_path,
+                    "accept": export_fbtool.is_mayor_post,
+                },
+            }
+            self.addCleanup(setattr, export_fbtool, "ARCHIVES", original_archives)
+
+            existing_profile_post = {
+                "url": "https://www.facebook.com/61597455809774/posts/old",
+                "description": "Maintainer-entered post",
+                "publishedDate": None,
+                "addedAt": "2026-01-01T00:00:00.000Z",
+                "source": "manual",
+            }
+            profile_path.write_text(
+                json.dumps(existing_profile_post) + "\n", encoding="utf-8"
+            )
+
+            connection = sqlite3.connect(database_path)
+            try:
+                connection.execute(
+                    """
+                    CREATE TABLE posts (
+                        group_slug TEXT,
+                        permalink TEXT,
+                        text TEXT,
+                        posted_at TEXT,
+                        scraped_at TEXT
+                    )
+                    """
+                )
+                connection.executemany(
+                    "INSERT INTO posts VALUES (?, ?, ?, ?, ?)",
+                    [
+                        (
+                            "nwprogress",
+                            "https://www.facebook.com/nwprogress/posts/new",
+                            "NWP post",
+                            "2026-12-01T12:00:00",
+                            "2026-12-02T00:00:00Z",
+                        ),
+                        (
+                            "61597455809774",
+                            "https://www.facebook.com/newwestminster/posts/new",
+                            "Mayor of New Westminster post",
+                            "2026-12-03T12:00:00",
+                            "2026-12-04T00:00:00Z",
+                        ),
+                        (
+                            "61597455809774",
+                            "https://www.facebook.com/anotherpage/posts/wrong",
+                            "Wrong page",
+                            "2026-12-05T12:00:00",
+                            "2026-12-06T00:00:00Z",
+                        ),
+                        (
+                            "61597455809774",
+                            "https://www.facebook.com/permalink.php?story_fbid=pfbid0282hAKiKBJkMg34zTGZR6ytaYRJpxE1X8DJb9jaqzhC3x6zbpzowbfyiG9cob1kZzl&id=61597455809774",
+                            "Another Mayor of New Westminster post",
+                            "2026-12-06T12:00:00",
+                            "2026-12-07T00:00:00Z",
+                        ),
+                    ],
+                )
+                connection.commit()
+            finally:
+                connection.close()
+
+            counts = export_fbtool.export_archives(database_path)
+
+            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 3})
+            nwp_records = [
+                json.loads(line) for line in nwp_path.read_text().splitlines()
+            ]
+            profile_records = [
+                json.loads(line) for line in profile_path.read_text().splitlines()
+            ]
+            self.assertEqual([record["description"] for record in nwp_records], ["NWP post"])
+            self.assertEqual(
+                {record["description"] for record in profile_records},
+                {
+                    "Mayor of New Westminster post",
+                    "Another Mayor of New Westminster post",
+                    "Maintainer-entered post",
+                },
+            )
+
+            nwp_before = nwp_path.read_bytes()
+            counts = export_fbtool.export_archives(
+                database_path, archive_slugs=["61597455809774"]
+            )
+            self.assertEqual(counts, {"61597455809774": 3})
+            self.assertEqual(nwp_path.read_bytes(), nwp_before)
+
+
+if __name__ == "__main__":
+    unittest.main()

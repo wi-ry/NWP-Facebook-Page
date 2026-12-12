@@ -1,11 +1,40 @@
 import json
 import sqlite3
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 COLLECTOR_DIR = Path(__file__).resolve().parent
 DB_PATH = COLLECTOR_DIR / "archive" / "fbtool.db"
-ARCHIVE_PATH = COLLECTOR_DIR / "archive" / "posts.jsonl"
+
+
+PROFILE_ID = "61597455809774"
+
+def is_nwp_post(url: str) -> bool:
+    path = urlsplit(url).path.lower()
+    return path.startswith("/nwprogress/posts/") or path.startswith("/reel/")
+
+
+def is_mayor_post(url: str) -> bool:
+    parts = urlsplit(url)
+    path = parts.path.lower()
+    if path.startswith((f"/{PROFILE_ID}/posts/", "/newwestminster/posts/")):
+        return True
+    if path != "/permalink.php":
+        return False
+    query = parse_qs(parts.query)
+    return query.get("id") == [PROFILE_ID] and bool(query.get("story_fbid", [""])[0])
+
+
+ARCHIVES = {
+    "nwprogress": {
+        "path": COLLECTOR_DIR / "archive" / "posts.jsonl",
+        "accept": is_nwp_post,
+    },
+    "61597455809774": {
+        "path": COLLECTOR_DIR / "archive" / "profile-61597455809774.jsonl",
+        "accept": is_mayor_post,
+    },
+}
 
 
 def canonical_url(raw_url: str | None) -> str | None:
@@ -25,15 +54,23 @@ def canonical_url(raw_url: str | None) -> str | None:
     path = parts.path.rstrip("/")
     if not path:
         return None
+    if path.lower() == "/permalink.php":
+        query = parse_qs(parts.query)
+        story_id = query.get("story_fbid", [""])[0]
+        profile_id = query.get("id", [""])[0]
+        if not story_id or not profile_id:
+            return None
+        permalink_query = urlencode({"story_fbid": story_id, "id": profile_id})
+        return f"https://www.facebook.com/permalink.php?{permalink_query}"
     return f"https://www.facebook.com{path}"
 
 
-def is_nwp_post(raw_url: str | None) -> bool:
+def archive_for_post(group_slug: str, raw_url: str | None) -> dict | None:
+    archive = ARCHIVES.get(group_slug)
     url = canonical_url(raw_url)
-    if not url:
-        return False
-    path = urlsplit(url).path.lower()
-    return path.startswith("/nwprogress/posts/") or path.startswith("/reel/")
+    if not archive or not url:
+        return None
+    return archive if archive["accept"](url) else None
 
 
 def post_text(raw_text: str | None) -> str | None:
@@ -63,13 +100,13 @@ def post_comments(raw_text: str | None) -> list[dict[str, str | None]]:
     return comments
 
 
-def load_existing() -> dict[str, dict]:
+def load_existing(archive_path: Path) -> dict[str, dict]:
     records = {}
-    if not ARCHIVE_PATH.exists():
+    if not archive_path.exists():
         return records
 
     for line_number, line in enumerate(
-        ARCHIVE_PATH.read_text(encoding="utf-8").splitlines(), 1
+        archive_path.read_text(encoding="utf-8").splitlines(), 1
     ):
         if not line.strip():
             continue
@@ -86,33 +123,54 @@ def load_existing() -> dict[str, dict]:
     return records
 
 
-def main() -> None:
-    if not DB_PATH.exists():
+def export_archives(
+    db_path: Path = DB_PATH,
+    archive_slugs: list[str] | None = None,
+) -> dict[str, int]:
+    if not db_path.exists():
         raise RuntimeError(
-            f"fbtool database not found at {DB_PATH}. Run the collector first."
+            f"fbtool database not found at {db_path}. Run the collector first."
         )
 
-    connection = sqlite3.connect(DB_PATH)
+    selected_archives = {
+        slug: config
+        for slug, config in ARCHIVES.items()
+        if archive_slugs is None or slug in archive_slugs
+    }
+    unknown_slugs = set(archive_slugs or ()) - ARCHIVES.keys()
+    if unknown_slugs:
+        raise ValueError(f"Unknown archive slug(s): {', '.join(sorted(unknown_slugs))}.")
+    if not selected_archives:
+        raise ValueError("At least one archive must be selected.")
+
+    connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row
     try:
         rows = connection.execute(
-            """
-            SELECT permalink, text, posted_at, scraped_at
+            f"""
+            SELECT group_slug, permalink, text, posted_at, scraped_at
             FROM posts
-            WHERE group_slug = ?
+            WHERE group_slug IN ({",".join("?" for _ in selected_archives)})
+            ORDER BY group_slug, posted_at
             """,
-            ("nwprogress",),
+            tuple(selected_archives),
         ).fetchall()
     finally:
         connection.close()
 
-    records = load_existing()
+    archives = {
+        slug: load_existing(config["path"])
+        for slug, config in selected_archives.items()
+    }
 
     for row in rows:
+        slug = row["group_slug"]
         url = canonical_url(row["permalink"])
-        if not url or not is_nwp_post(url):
+        archive = archive_for_post(slug, url)
+        if not archive:
             continue
 
+        records = archives[slug]
         existing = records.get(url)
         posted_at = row["posted_at"]
         published_date = posted_at[:10] if posted_at else None
@@ -142,17 +200,35 @@ def main() -> None:
             record["comments"] = comments
         records[url] = record
 
-    ARCHIVE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    contents = "\n".join(
-        json.dumps(record, ensure_ascii=False, sort_keys=False)
-        for record in sorted(records.values(), key=lambda item: item["url"])
-    )
-    ARCHIVE_PATH.write_text(
-        contents + ("\n" if contents else ""),
-        encoding="utf-8",
-    )
+    counts = {}
+    for slug, records in archives.items():
+        archive_path = selected_archives[slug]["path"]
+        archive_path.parent.mkdir(parents=True, exist_ok=True)
+        contents = "\n".join(
+            json.dumps(record, ensure_ascii=False, sort_keys=False)
+            for record in sorted(records.values(), key=lambda item: item["url"])
+        )
+        archive_path.write_text(
+            contents + ("\n" if contents else ""),
+            encoding="utf-8",
+        )
+        counts[slug] = len(records)
+        print(f"Exported {len(records)} posts to {archive_path}")
+    return counts
 
-    print(f"Exported {len(records)} posts to {ARCHIVE_PATH}")
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--archive",
+        action="append",
+        choices=ARCHIVES,
+        help="export only this archive (may be specified more than once)",
+    )
+    args = parser.parse_args()
+    export_archives(archive_slugs=args.archive)
 
 
 if __name__ == "__main__":

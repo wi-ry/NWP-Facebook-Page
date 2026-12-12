@@ -64,6 +64,7 @@ command -v python >/dev/null 2>&1 || {
 
 npm run check
 npm test
+python -m unittest discover -s tests -p 'test_*.py'
 
 if ((login)); then
   npm run collect -- --login
