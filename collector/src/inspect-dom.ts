@@ -15,6 +15,17 @@ interface DomDiscovery {
   capturedAt: string;
   href: string;
   canonicalUrl: string;
+  postDomTree: Array<{
+    nodeType: "element" | "text";
+    tagName: string | null;
+    depth: number;
+    text: string;
+    codePoints?: string[];
+    attributes?: Record<string, string>;
+    visible?: boolean;
+    display?: string;
+    visibility?: string;
+  }>;
   ancestors: Array<{
     tagName: string;
     role: string | null;
@@ -96,6 +107,66 @@ async function main(): Promise<void> {
 
         return matches.map((anchor) => {
           const ancestors = [];
+          const postDomTree: Array<{
+            nodeType: "element" | "text";
+            tagName: string | null;
+            depth: number;
+            text: string;
+            codePoints?: string[];
+            attributes?: Record<string, string>;
+            visible?: boolean;
+            display?: string;
+            visibility?: string;
+          }> = [];
+          const visited = new Set<Node>();
+          const maxNodes = 700;
+          const maxDepth = 14;
+
+          function captureNode(node: Node, depth: number): void {
+            if (postDomTree.length >= maxNodes || depth > maxDepth || visited.has(node)) return;
+            visited.add(node);
+
+            if (node.nodeType === Node.TEXT_NODE) {
+              const value = node.textContent || "";
+              if (value.trim()) {
+                postDomTree.push({
+                  nodeType: "text",
+                  tagName: null,
+                  depth,
+                  text: value.slice(0, 400),
+                  codePoints: [...value.slice(0, 160)].map((character) =>
+                    "U+" + character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")
+                  )
+                });
+              }
+              return;
+            }
+
+            if (!(node instanceof HTMLElement)) return;
+            const style = window.getComputedStyle(node);
+            const attributes = Object.fromEntries(
+              [...node.attributes].map((attribute) => [attribute.name, attribute.value.slice(0, 1000)])
+            );
+            const text = (node.innerText || "").trim();
+
+            postDomTree.push({
+              nodeType: "element",
+              tagName: node.tagName.toLowerCase(),
+              depth,
+              text: text.slice(0, 400),
+              attributes,
+              visible: style.display !== "none" && style.visibility !== "hidden" && node.getClientRects().length > 0,
+              display: style.display,
+              visibility: style.visibility
+            });
+
+            for (const child of [...node.childNodes]) {
+              captureNode(child, depth + 1);
+              if (postDomTree.length >= maxNodes) break;
+            }
+          }
+
+          captureNode(anchor, 0);
           let current: Element | null = anchor;
 
           for (let depth = 0; current && depth < 7; depth++, current = current.parentElement) {
@@ -151,7 +222,7 @@ async function main(): Promise<void> {
             });
           }
 
-          return { href: anchor.href, ancestors };
+          return { href: anchor.href, ancestors, postDomTree };
         });
       });
 
@@ -171,7 +242,8 @@ async function main(): Promise<void> {
           capturedAt: new Date().toISOString(),
           href: candidate.href,
           canonicalUrl,
-          ancestors: candidate.ancestors
+          ancestors: candidate.ancestors,
+          postDomTree: candidate.postDomTree
         };
 
         discoveries.set(canonicalUrl, discovery);
@@ -183,7 +255,10 @@ async function main(): Promise<void> {
 
         console.log("\nNEW POST:", canonicalUrl);
         console.log("Date candidates:", [...new Set(dateCandidates)]);
+        const separatorNodes = candidate.postDomTree.filter((node) => node.text.includes("·"));
         console.log("Captured ancestor DOM levels:", candidate.ancestors.length);
+        console.log("Captured post DOM nodes:", candidate.postDomTree.length);
+        console.log("Nodes containing the header separator:", separatorNodes.length);
       }
     } catch (error) {
       console.error("DOM scan failed:", error);
