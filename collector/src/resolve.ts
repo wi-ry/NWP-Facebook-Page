@@ -28,7 +28,10 @@ async function main(): Promise<void> {
   if (failed > 0) console.log("Failed records are retained and will be retried on the next run.");
 
   if (process.argv.includes("--publish")) {
-    await publishArchive(["collector/archive/oembed.jsonl"]);
+    await publishArchive(
+      ["collector/archive/oembed.jsonl"],
+      "chore(archive): update Facebook oEmbed records"
+    );
   } else {
     console.log('Local-only run. Add "-- --publish" to commit and push the oEmbed archive from a non-default branch.');
   }
