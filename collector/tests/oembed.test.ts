@@ -19,13 +19,15 @@ test("resolves a post using the post endpoint and stores embed metadata", async 
     requestedUrl = String(input);
     return Response.json({
       html: "<div class=\"fb-post\"></div>", provider_name: "Facebook",
-      provider_url: "https://www.facebook.com/"
+      provider_url: "https://www.facebook.com/", type: "rich", version: "1.0", width: 552, height: 310
     });
   });
   const record = records.get(url);
   assert.equal(new URL(requestedUrl).pathname, "/v27.0/oembed_post");
   assert.equal(record?.status, "resolved");
   assert.equal(record?.providerName, "Facebook");
+  assert.equal(record?.embedType, "rich");
+  assert.equal(record?.width, 552);
   assert.match(record?.html ?? "", /fb-post/);
 });
 
@@ -56,7 +58,8 @@ test("does not request posts that already resolved successfully", async () => {
   const cached: OEmbedRecord = {
     url, status: "resolved", endpoint: "oembed_post",
     resolvedAt: "2026-12-12T00:00:00.000Z", html: "<div>cached</div>",
-    providerName: "Facebook", providerUrl: null, error: null
+    providerName: "Facebook", providerUrl: null, embedType: null, version: null,
+    width: null, height: null, error: null
   };
   let requests = 0;
   const records = await resolveOEmbed([post(url)], new Map([[url, cached]]), async () => {
@@ -75,7 +78,7 @@ test("saves and reloads oEmbed records as JSONL", async () => {
     status: "failed", endpoint: "oembed_post",
     resolvedAt: "2026-12-12T00:00:00.000Z",
     html: null, providerName: null, providerUrl: null,
-    error: "Temporary failure"
+    embedType: null, version: null, width: null, height: null, error: "Temporary failure"
   };
   try {
     await saveOEmbedArchive(filePath, new Map([[record.url, record]]));
