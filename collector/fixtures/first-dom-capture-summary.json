@@ -1,0 +1,25 @@
+{
+  "source": "user-provided-playwright-dom-capture",
+  "capturedAt": "2026-12-12T03:45:45.734Z",
+  "canonicalUrl": "https://www.facebook.com/nwprogress/posts/pfbid0yhSMyfyMS7pvEs8K6TkjmcFrd1sxzwkYDwhnF5V6TfuFQx923AEkFPeJygmShcQTl",
+  "userObservedDate": {
+    "relative": "4 hours ago",
+    "absolute": "Friday, December 11, 2026 at 4:12 PM"
+  },
+  "matchedAnchor": {
+    "tagName": "a",
+    "role": "link",
+    "textContainsPostBody": true,
+    "timeElementsFound": 0,
+    "dateLikeAttributesFound": 0,
+    "outerHtmlCapturedCharacters": 5000,
+    "outerHtmlWasTruncated": true,
+    "notes": [
+      "The matching permalink anchor appears to wrap the post card and its text.",
+      "The captured excerpt includes the NWP author header and the post body.",
+      "The captured excerpt includes a nested story link, but no timestamp element was identified in the inspected portion.",
+      "No conclusion can be drawn that the timestamp is absent from the full DOM because the HTML excerpt was truncated and the first diagnostic did not inspect all descendant links and text nodes."
+    ]
+  },
+  "diagnosticRevision": "Initial inspector output before expanded descendant date/link scan"
+}
