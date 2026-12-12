@@ -27,11 +27,18 @@ interface DomDiscovery {
       title: string | null;
       ariaLabel: string | null;
     }>;
-    dateLikeAttributes: Array<{
+    dateLikeElements: Array<{
       tagName: string;
       text: string;
       title: string | null;
       ariaLabel: string | null;
+      href: string | null;
+    }>;
+    descendantLinks: Array<{
+      text: string;
+      href: string;
+      ariaLabel: string | null;
+      title: string | null;
     }>;
     outerHtml: string;
   }>;
@@ -93,6 +100,8 @@ async function main(): Promise<void> {
 
           for (let depth = 0; current && depth < 7; depth++, current = current.parentElement) {
             const text = (current as HTMLElement).innerText || current.textContent || "";
+            const allDescendants = [...current.querySelectorAll("*")];
+
             const timeElements = [...current.querySelectorAll("time")].map((time) => ({
               text: (time.textContent || "").trim(),
               dateTime: time.getAttribute("datetime"),
@@ -100,21 +109,33 @@ async function main(): Promise<void> {
               ariaLabel: time.getAttribute("aria-label")
             }));
 
-            const dateLikeAttributes = [...current.querySelectorAll("[aria-label], [title]")]
+            const dateLikeElements = allDescendants
               .filter((element) => {
                 const value = [
+                  (element as HTMLElement).innerText || "",
+                  element.textContent || "",
                   element.getAttribute("aria-label") || "",
-                  element.getAttribute("title") || "",
-                  element.textContent || ""
-                ].join(" ");
-                return /\b(?:ago|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(value);
+                  element.getAttribute("title") || ""
+                ].join(" ").replace(/\s+/g, " ").trim();
+
+                return /\b(?:\d+\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)(?:\s+ago)?|\d+\s*[smhdw]\b|just now|yesterday|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(value);
               })
-              .slice(0, 20)
+              .slice(0, 50)
               .map((element) => ({
                 tagName: element.tagName.toLowerCase(),
-                text: (element.textContent || "").trim().slice(0, 300),
+                text: ((element as HTMLElement).innerText || element.textContent || "").trim().slice(0, 500),
                 title: element.getAttribute("title"),
-                ariaLabel: element.getAttribute("aria-label")
+                ariaLabel: element.getAttribute("aria-label"),
+                href: element instanceof HTMLAnchorElement ? element.href : null
+              }));
+
+            const descendantLinks = [...current.querySelectorAll<HTMLAnchorElement>("a[href]")]
+              .slice(0, 80)
+              .map((link) => ({
+                text: ((link as HTMLElement).innerText || link.textContent || "").trim().slice(0, 300),
+                href: link.href,
+                ariaLabel: link.getAttribute("aria-label"),
+                title: link.getAttribute("title")
               }));
 
             ancestors.push({
@@ -122,10 +143,11 @@ async function main(): Promise<void> {
               role: current.getAttribute("role"),
               ariaLabel: current.getAttribute("aria-label"),
               title: current.getAttribute("title"),
-              text: text.trim().slice(0, 1600),
+              text: text.trim().slice(0, 2500),
               timeElements,
-              dateLikeAttributes,
-              outerHtml: current.outerHTML.slice(0, 5000)
+              dateLikeElements,
+              descendantLinks,
+              outerHtml: current.outerHTML.slice(0, 18000)
             });
           }
 
@@ -155,7 +177,8 @@ async function main(): Promise<void> {
         discoveries.set(canonicalUrl, discovery);
         const dateCandidates = candidate.ancestors.flatMap((ancestor) => [
           ...ancestor.timeElements.map((item) => item.dateTime || item.title || item.ariaLabel || item.text),
-          ...ancestor.dateLikeAttributes.map((item) => item.ariaLabel || item.title || item.text)
+          ...ancestor.dateLikeElements.map((item) => item.ariaLabel || item.title || item.text),
+          ...ancestor.descendantLinks.map((item) => item.ariaLabel || item.title || item.text)
         ]).filter(Boolean);
 
         console.log("\nNEW POST:", canonicalUrl);
@@ -174,7 +197,7 @@ async function main(): Promise<void> {
   try {
     console.log("\nDOM discovery is running. Scroll the Facebook Page normally.");
     console.log("Only matching NWP post and Reel permalinks are recorded.");
-    console.log("For each new permalink, the diagnostic captures nearby date metadata and a bounded ancestor DOM snapshot.");
+    console.log("The diagnostic now records descendant links and date-like elements, including compact relative labels such as 4h.");
     console.log("Press Enter here when you have finished scrolling. This diagnostic never publishes or changes the archive.");
 
     let finished = false;
