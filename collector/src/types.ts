@@ -1,8 +1,14 @@
+export interface ArchiveComment {
+  author: string | null;
+  text: string;
+}
+
 export interface ArchivePost {
   url: string;
   description: string | null;
   publishedDate: string | null;
   publishedAt?: string | null;
+  comments?: ArchiveComment[];
   addedAt: string;
   source: "manual" | "fbtool";
 }

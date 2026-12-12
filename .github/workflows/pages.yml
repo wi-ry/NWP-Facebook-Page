@@ -35,7 +35,6 @@ jobs:
           cp index.html _site/index.html
           cp -R assets _site/assets
           cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
-          cp collector/archive/oembed.jsonl _site/collector/archive/oembed.jsonl
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

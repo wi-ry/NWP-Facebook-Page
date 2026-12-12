@@ -34,6 +34,11 @@
     .avatar{width:42px;height:42px;border:2px solid #0866FF;border-radius:50%;object-fit:cover;background:#eaf1fc;flex:none}
     .author{font-weight:700;font-size:.94rem}.date{font-size:.78rem;color:var(--muted)}
     .description{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;font-size:.94rem}
+    .comments{border-top:1px solid var(--line);margin:14px 0;padding-top:12px}
+    .comments-title{font-size:.92rem;margin:0 0 8px}
+    .comment-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+    .comment{background:#f8fafc;border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
+    .comment-author{font-weight:700}
     .embed-shell{border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
@@ -65,7 +70,6 @@
       </div>
       <div class="stats" aria-label="Archive statistics">
         <div class="stat"><strong id="post-total">—</strong><span>Posts indexed</span></div>
-        <div class="stat"><strong id="embed-total">—</strong><span>Cached oEmbed records</span></div>
       </div>
     </section>
     <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
@@ -91,16 +95,14 @@
 (() => {
   "use strict";
   const POSTS_URL = "./collector/archive/posts.jsonl";
-  const OEMBED_URL = "./collector/archive/oembed.jsonl";
   const PAGE_NAME = "NWP";
-  const state = { posts: [], embeds: new Map(), sdkPromise: null, embedObserver: null };
+  const state = { posts: [], sdkPromise: null, embedObserver: null };
   const elements = {
     feed: document.getElementById("feed"),
     search: document.getElementById("search"),
     sort: document.getElementById("sort"),
     resultCount: document.getElementById("result-count"),
-    postTotal: document.getElementById("post-total"),
-    embedTotal: document.getElementById("embed-total")
+    postTotal: document.getElementById("post-total")
   };
 
   function parseJsonLines(source, label) {
@@ -157,6 +159,17 @@
     return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(parsed);
   }
 
+  function validComments(value) {
+    return value === undefined || (
+      Array.isArray(value) &&
+      value.every(comment =>
+        comment && typeof comment === "object" && !Array.isArray(comment) &&
+        (comment.author === null || typeof comment.author === "string") &&
+        typeof comment.text === "string"
+      )
+    );
+  }
+
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -192,8 +205,7 @@
   }
 
   function embedWidth(url) {
-    const record = state.embeds.get(url);
-    return record && Number.isFinite(record.width) ? record.width : (isReel(url) ? 500 : 552);
+    return isReel(url) ? 500 : 552;
   }
 
   async function activateEmbed(container, post) {
@@ -250,6 +262,21 @@
     article.append(head);
 
     if (post.description) article.append(makeElement("p", "description", post.description));
+    if (post.comments?.length) {
+      const section = makeElement("section", "comments");
+      section.append(makeElement("h3", "comments-title", "Comments"));
+      const list = makeElement("ul", "comment-list");
+      post.comments.forEach(comment => {
+        const item = makeElement("li", "comment");
+        if (comment.author) {
+          item.append(makeElement("span", "comment-author", comment.author), document.createTextNode(": "));
+        }
+        item.append(makeElement("span", "comment-text", comment.text));
+        list.append(item);
+      });
+      section.append(list);
+      article.append(section);
+    }
 
     const shell = makeElement("div", "embed-shell");
     const placeholder = makeElement("div", "embed-placeholder");
@@ -292,32 +319,24 @@
 
   async function loadArchive() {
     try {
-      const [postsResponse, embedsResponse] = await Promise.all([
-        fetch(POSTS_URL, { headers: { Accept: "application/x-ndjson, text/plain" } }),
-        fetch(OEMBED_URL, { headers: { Accept: "application/x-ndjson, text/plain" } })
-      ]);
+      const postsResponse = await fetch(POSTS_URL, {
+        headers: { Accept: "application/x-ndjson, text/plain" }
+      });
       if (!postsResponse.ok) throw new Error("Could not load posts.jsonl (HTTP " + postsResponse.status + ").");
-      if (!embedsResponse.ok) throw new Error("Could not load oembed.jsonl (HTTP " + embedsResponse.status + ").");
-      const [postsText, embedsText] = await Promise.all([postsResponse.text(), embedsResponse.text()]);
+      const postsText = await postsResponse.text();
       const posts = parseJsonLines(postsText, "posts.jsonl");
-      const embeds = parseJsonLines(embedsText, "oembed.jsonl");
 
       state.posts = posts.filter(post =>
         typeof post.url === "string" && validFacebookUrl(post.url) &&
         (post.description === null || typeof post.description === "string") &&
         (post.publishedDate === null || typeof post.publishedDate === "string") &&
-        (post.publishedAt === undefined || post.publishedAt === null || typeof post.publishedAt === "string")
+        (post.publishedAt === undefined || post.publishedAt === null || typeof post.publishedAt === "string") &&
+        validComments(post.comments)
       );
-      state.embeds = new Map(embeds
-        .filter(embed => typeof embed.url === "string" && embed.status === "resolved" && typeof embed.html === "string")
-        .map(embed => [embed.url, embed]));
-
       elements.postTotal.textContent = String(state.posts.length);
-      elements.embedTotal.textContent = String(state.posts.filter(post => state.embeds.has(post.url)).length);
       render();
     } catch (error) {
       elements.postTotal.textContent = "—";
-      elements.embedTotal.textContent = "—";
       elements.resultCount.textContent = "Archive could not be loaded";
       elements.feed.replaceChildren(makeElement("div", "state", error.message + " Check that both JSONL files are committed to the deployed site."));
     }

@@ -17,7 +17,7 @@ The archive is a single-column feed with search and date sorting. Facebook embed
 ## Archive data
 
 - `collector/archive/posts.jsonl` contains the indexed permalinks, descriptions, publication dates, and collection source.
-- `collector/archive/oembed.jsonl` contains optional cached Meta oEmbed metadata. The viewer does not inject the returned HTML; embeds are rendered with Facebook's SDK.
+- Captured top comments are shown under their posts when available; the collector captures up to eight and does not guarantee a complete comment thread.
 - Exact publication timestamps are stored as `publishedAt` when available. Posts with exact timestamps less than 24 hours old show relative times; date-only records show calendar dates.
 
 ## Collecting posts
@@ -26,7 +26,9 @@ The local collector uses [fbtool](https://github.com/mharizanov/fbtool) to read 
 
 ## GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` deploys on pushes to `main` or can be run manually from GitHub Actions. It publishes only `index.html`, `assets/`, and the two archive JSONL files. Merge changes to `main` for the normal deployment.
+The workflow in `.github/workflows/pages.yml` deploys on pushes to `main` or can be run manually from GitHub Actions. It publishes only `index.html`, `assets/`, and `collector/archive/posts.jsonl`. Merge changes to `main` for the normal deployment.
+
+Each push to `main` also creates a GitHub Release with an automatically incremented SemVer patch tag (`v0.1.0`, `v0.1.1`, and so on). The release includes a ZIP of the static site files.
 
 ## Limitations
 

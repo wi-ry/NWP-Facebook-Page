@@ -1,9 +1,28 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { ArchivePost } from "./types.js";
+import type { ArchiveComment, ArchivePost } from "./types.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseComments(value: unknown, lineNumber: number): ArchiveComment[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(`Archive line ${lineNumber} has invalid comments.`);
+  }
+
+  return value.map((comment) => {
+    if (
+      !isRecord(comment) ||
+      !(comment.author === null || typeof comment.author === "string") ||
+      typeof comment.text !== "string"
+    ) {
+      throw new Error(`Archive line ${lineNumber} has an invalid comment.`);
+    }
+
+    return { author: comment.author, text: comment.text };
+  });
 }
 
 function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
@@ -12,6 +31,7 @@ function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
   }
 
   const { url, description, publishedDate, publishedAt, addedAt, source } = value;
+  const comments = parseComments(value.comments, lineNumber);
 
   if (
     typeof url !== "string" ||
@@ -29,6 +49,7 @@ function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
     description,
     publishedDate,
     ...(publishedAt === undefined ? {} : { publishedAt }),
+    ...(comments === undefined ? {} : { comments }),
     addedAt,
     source
   };

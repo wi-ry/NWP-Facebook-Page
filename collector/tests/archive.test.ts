@@ -42,6 +42,7 @@ test("saves and reloads archive records without duplicates", async () => {
     description: "Example post",
     publishedDate: "2026-12-12",
     publishedAt: "2026-12-12T08:30:00",
+    comments: [{ author: "Example commenter", text: "Example comment" }],
     addedAt: "2026-12-12T00:00:00.000Z",
     source: "manual"
   };

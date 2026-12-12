@@ -1,0 +1,45 @@
+name: Release NWP site
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build site ZIP
+        id: package
+        shell: bash
+        run: |
+          patch=$((GITHUB_RUN_NUMBER - 1))
+          tag="v0.1.${patch}"
+          mkdir -p _site/collector/archive
+          cp index.html _site/index.html
+          cp -R assets _site/assets
+          cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
+          archive="nwp-site-${tag}.zip"
+          (cd _site && zip -qr "../${archive}" .)
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "archive=${archive}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.package.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists; skipping duplicate."
+            exit 0
+          fi
+          gh release create "$tag" \
+            "${{ steps.package.outputs.archive }}" \
+            --target "$GITHUB_SHA" \
+            --title "NWP Site ${tag}" \
+            --generate-notes

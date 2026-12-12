@@ -43,6 +43,26 @@ def post_text(raw_text: str | None) -> str | None:
     return text or None
 
 
+def post_comments(raw_text: str | None) -> list[dict[str, str | None]]:
+    marker = "\n[top comments]\n"
+    if not raw_text or marker not in raw_text:
+        return []
+
+    comments: list[dict[str, str | None]] = []
+    for line in raw_text.split(marker, 1)[1].splitlines():
+        if line.startswith("  > "):
+            entry = line[4:]
+            author, separator, text = entry.partition(": ")
+            comments.append({
+                "author": author.strip() if separator and author.strip() else None,
+                "text": text if separator else entry,
+            })
+        elif comments:
+            comments[-1]["text"] = (comments[-1]["text"] or "") + "\n" + line
+
+    return comments
+
+
 def load_existing() -> dict[str, dict]:
     records = {}
     if not ARCHIVE_PATH.exists():
@@ -97,6 +117,7 @@ def main() -> None:
         posted_at = row["posted_at"]
         published_date = posted_at[:10] if posted_at else None
         description = post_text(row["text"])
+        comments = post_comments(row["text"])
 
         if existing:
             if existing.get("publishedDate") is None and published_date:
@@ -105,9 +126,11 @@ def main() -> None:
                 existing["publishedAt"] = posted_at
             if existing.get("description") is None and description:
                 existing["description"] = description
+            if comments:
+                existing["comments"] = comments
             continue
 
-        records[url] = {
+        record = {
             "url": url,
             "description": description,
             "publishedDate": published_date,
@@ -115,6 +138,9 @@ def main() -> None:
             "addedAt": row["scraped_at"] or "",
             "source": "fbtool",
         }
+        if comments:
+            record["comments"] = comments
+        records[url] = record
 
     ARCHIVE_PATH.parent.mkdir(parents=True, exist_ok=True)
     contents = "\n".join(
