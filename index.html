@@ -202,7 +202,13 @@
       button.disabled = false;
       button.textContent = "Try loading again";
       const message = makeElement("p", "source-note", error.message);
-      container.append(message);
+      if (button.isConnected) {
+        container.append(message);
+      } else {
+        const placeholder = makeElement("div", "embed-placeholder");
+        placeholder.append(button);
+        container.replaceChildren(placeholder, message);
+      }
     }
   }
 
