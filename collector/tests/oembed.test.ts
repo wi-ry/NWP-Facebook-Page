@@ -19,14 +19,13 @@ test("resolves a post using the post endpoint and stores embed metadata", async 
     requestedUrl = String(input);
     return Response.json({
       html: "<div class=\"fb-post\"></div>", provider_name: "Facebook",
-      provider_url: "https://www.facebook.com/", author_name: "New Westminster Progress"
+      provider_url: "https://www.facebook.com/"
     });
   });
   const record = records.get(url);
   assert.equal(new URL(requestedUrl).pathname, "/v27.0/oembed_post");
   assert.equal(record?.status, "resolved");
   assert.equal(record?.providerName, "Facebook");
-  assert.equal(record?.authorName, "New Westminster Progress");
   assert.match(record?.html ?? "", /fb-post/);
 });
 
@@ -57,7 +56,7 @@ test("does not request posts that already resolved successfully", async () => {
   const cached: OEmbedRecord = {
     url, status: "resolved", endpoint: "oembed_post",
     resolvedAt: "2026-12-12T00:00:00.000Z", html: "<div>cached</div>",
-    providerName: "Facebook", providerUrl: null, authorName: null, error: null
+    providerName: "Facebook", providerUrl: null, error: null
   };
   let requests = 0;
   const records = await resolveOEmbed([post(url)], new Map([[url, cached]]), async () => {
@@ -75,7 +74,7 @@ test("saves and reloads oEmbed records as JSONL", async () => {
     url: "https://www.facebook.com/nwprogress/posts/pfidabc",
     status: "failed", endpoint: "oembed_post",
     resolvedAt: "2026-12-12T00:00:00.000Z",
-    html: null, providerName: null, providerUrl: null, authorName: null,
+    html: null, providerName: null, providerUrl: null,
     error: "Temporary failure"
   };
   try {
