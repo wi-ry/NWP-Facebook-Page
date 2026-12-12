@@ -21,6 +21,8 @@ test("normalizes a Facebook permalink and removes tracking parameters", () => {
 
 test("rejects non-Facebook URLs and the Page homepage", () => {
   assert.throws(() => normalizeFacebookUrl("https://example.com/post"));
+  assert.throws(() => normalizeFacebookUrl("https://www.facebook.com/"));
+  assert.throws(() => normalizeFacebookUrl("https://www.facebook.com/nwprogress"));
   assert.throws(() => normalizeFacebookUrl("https://www.facebook.com/nwprogress/"));
 });
 
