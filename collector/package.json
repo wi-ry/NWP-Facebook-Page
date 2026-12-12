@@ -11,7 +11,7 @@
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "resolve": "tsx src/resolve.ts",
-    "inspect": "tsx src/inspect-dom.ts"
+    "inspect": "tsc && node dist/src/inspect-dom.js"
   },
   "dependencies": {
     "playwright": "^1.57.0"
