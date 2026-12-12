@@ -80,15 +80,16 @@ async function main(): Promise<void> {
     throw new Error("The Facebook browser did not provide an active page.");
   }
 
+  const activePage = page;
   const discoveries = new Map<string, DomDiscovery>();
   let scanInProgress = false;
 
   async function scan(): Promise<void> {
-    if (scanInProgress || page.isClosed()) return;
+    if (scanInProgress || activePage.isClosed()) return;
     scanInProgress = true;
 
     try {
-      const candidates = await page.evaluate(() => {
+      const candidates = await activePage.evaluate(() => {
         const anchors = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")];
         const matches = anchors.filter((anchor) => {
           try {
