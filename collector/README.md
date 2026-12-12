@@ -53,9 +53,24 @@ Each line in `archive/posts.jsonl` is one record:
 
 The URL is the record's unique key. Re-entering an existing URL is ignored.
 
+## Resolve Facebook embeds
+
+After collecting post permalinks, run:
+
+```powershell
+npm run resolve
+```
+
+The resolver calls Meta's Graph API oEmbed endpoints without an access token, using the canonical permalink already in the archive. Post permalinks use `oembed_post`; `/reel/` permalinks use `oembed_video`.
+
+Results are stored separately in `archive/oembed.jsonl`; the original `posts.jsonl` records are never modified. Successful resolutions are cached and skipped on later runs. Failed requests are retained with their error message and retried on the next run. API availability varies by URL format and Meta's access rules, so a failed resolution does not mean the original permalink is invalid.
+
+The resolver uses sequential requests and does not attempt to bypass login, access controls, or Meta restrictions. Embed HTML is untrusted third-party content: the website must render it using Facebook's supported embed mechanism, not inject arbitrary HTML without appropriate controls.
+
 ## Current limitations
 
 - Post discovery and permalink selection are manual.
 - It does not download media, comments, reactions, or post text.
-- It does not call the Graph API or oEmbed yet.
+- It does not crawl or discover Page posts automatically.
+- oEmbed resolution is available as a separate command; it only resolves URLs already in the local archive.
 - It does not schedule itself. Scheduling a browser-based interactive session is a separate design decision.
