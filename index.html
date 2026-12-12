@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
-  <meta name="description" content="An independent index of public posts from the New Westminster Progress Facebook Page.">
-  <title>New Westminster Progress — Post Archive</title>
+  <meta name="description" content="An independent index of public posts from NWP.">
+  <title>NWP — Post Archive</title>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
@@ -14,6 +14,7 @@
     .header-inner{max-width:1080px;margin:auto;padding:28px 24px 25px}
     .eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:750;color:#c8d8f3}
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
+    .site-logo{display:block;width:min(100%,300px);height:auto;padding:6px 10px;background:#fff;border-radius:8px}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1080px;margin:28px auto;padding:0 24px 56px}
     .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
@@ -23,15 +24,15 @@
     .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:90px}
     .stat strong{display:block;font-size:1.25rem;line-height:1.2}.stat span{color:var(--muted);font-size:.75rem}
     .toolbar{display:flex;gap:12px;align-items:center;margin:20px 0 16px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .search{flex:1;min-width:160px;border:1px solid #d0d5dd;border-radius:9px;padding:11px 13px;background:#fff}
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}
     .result-count{color:var(--muted);font-size:.85rem;margin:0 0 14px}
-    .feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+    .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
     .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
     .post-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
-    .avatar{width:42px;height:42px;border-radius:50%;background:#eaf1fc;color:#1d4582;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.3rem;font-weight:bold;flex:none}
+    .avatar{width:42px;height:42px;border:2px solid #0866FF;border-radius:50%;object-fit:cover;background:#eaf1fc;flex:none}
     .author{font-weight:700;font-size:.94rem}.date{font-size:.78rem;color:var(--muted)}
-    .kind{margin-left:auto;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#475467;background:#f2f4f7;border-radius:20px;padding:5px 8px}
     .description{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;font-size:.94rem}
     .embed-shell{border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -52,22 +53,22 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="eyebrow">Independent public-post index</div>
-      <h1>New Westminster Progress</h1>
-      <p class="tagline">A browsable archive of selected public posts from the New Westminster Progress Facebook Page.</p>
+      <h1><img class="site-logo" src="./assets/NWP-Logo-cropped.png" alt="NWP"></h1>
+      <p class="tagline">A browsable archive of selected public posts from the NWP Facebook Page.</p>
     </div>
   </header>
   <main>
     <section class="intro" aria-labelledby="archive-heading">
       <div>
         <h2 id="archive-heading">Post archive</h2>
-        <p>This site indexes links and displays Facebook's own embedded posts when you choose to load them. It is not affiliated with or endorsed by the Page or Meta.</p>
+        <p>This site indexes links and displays Facebook's own embedded posts as you browse. It is not affiliated with or endorsed by the Page or Meta.</p>
       </div>
       <div class="stats" aria-label="Archive statistics">
         <div class="stat"><strong id="post-total">—</strong><span>Posts indexed</span></div>
-        <div class="stat"><strong id="embed-total">—</strong><span>Embeds available</span></div>
+        <div class="stat"><strong id="embed-total">—</strong><span>Cached oEmbed records</span></div>
       </div>
     </section>
-    <div class="notice">Facebook embeds contact Facebook only when you select “Load embed”. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
+    <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
     <div class="toolbar">
       <label class="sr-only" for="search">Search archive</label>
       <input class="search" id="search" type="search" placeholder="Search descriptions or Facebook links…" autocomplete="off">
@@ -91,8 +92,8 @@
   "use strict";
   const POSTS_URL = "./collector/archive/posts.jsonl";
   const OEMBED_URL = "./collector/archive/oembed.jsonl";
-  const PAGE_NAME = "New Westminster Progress";
-  const state = { posts: [], embeds: new Map(), sdkPromise: null };
+  const PAGE_NAME = "NWP";
+  const state = { posts: [], embeds: new Map(), sdkPromise: null, embedObserver: null };
   const elements = {
     feed: document.getElementById("feed"),
     search: document.getElementById("search"),
@@ -132,13 +133,25 @@
   }
 
   function timestamp(post) {
-    const value = post.publishedDate || post.addedAt;
+    const value = post.publishedAt || post.publishedDate || post.addedAt;
     const parsed = value ? Date.parse(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
   function formatDate(post) {
     if (!post.publishedDate) return "Publication date not recorded";
+    if (post.publishedAt) {
+      const publishedAt = Date.parse(post.publishedAt);
+      if (Number.isFinite(publishedAt)) {
+        const age = Date.now() - publishedAt;
+        if (age >= 0 && age < 24 * 60 * 60 * 1000) {
+          const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+          if (age < 60 * 1000) return formatter.format(-Math.max(1, Math.floor(age / 1000)), "second");
+          if (age < 60 * 60 * 1000) return formatter.format(-Math.floor(age / (60 * 1000)), "minute");
+          return formatter.format(-Math.floor(age / (60 * 60 * 1000)), "hour");
+        }
+      }
+    }
     const parsed = new Date(post.publishedDate + "T00:00:00");
     if (Number.isNaN(parsed.getTime())) return "Publication date not recorded";
     return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(parsed);
@@ -183,9 +196,9 @@
     return record && Number.isFinite(record.width) ? record.width : (isReel(url) ? 500 : 552);
   }
 
-  async function activateEmbed(container, post, button) {
-    button.disabled = true;
-    button.textContent = "Loading…";
+  async function activateEmbed(container, post) {
+    if (container.dataset.loaded === "true") return;
+    container.dataset.loaded = "true";
     try {
       await loadFacebookSdk();
       const frame = makeElement("div", "embed-frame");
@@ -197,53 +210,55 @@
       frame.append(plugin);
       container.replaceChildren(frame);
       window.FB.XFBML.parse(frame);
-      button.remove();
     } catch (error) {
-      button.disabled = false;
-      button.textContent = "Try loading again";
-      const message = makeElement("p", "source-note", error.message);
-      if (button.isConnected) {
-        container.append(message);
-      } else {
-        const placeholder = makeElement("div", "embed-placeholder");
-        placeholder.append(button);
-        container.replaceChildren(placeholder, message);
-      }
+      container.dataset.loaded = "false";
+      container.replaceChildren(makeElement("p", "source-note", error.message));
     }
+  }
+
+  function observeEmbed(shell, post) {
+    if (!state.embedObserver) {
+      state.embedObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          const postUrl = target.dataset.postUrl;
+          const post = state.posts.find(item => item.url === postUrl);
+          if (post) activateEmbed(target, post);
+          state.embedObserver.unobserve(target);
+        });
+      }, { rootMargin: "300px 0px" });
+    }
+    shell.dataset.postUrl = post.url;
+    state.embedObserver.observe(shell);
   }
 
   function createPostCard(post, index) {
     const article = makeElement("article", "post");
     const head = makeElement("div", "post-head");
-    const avatar = makeElement("div", "avatar", "NW");
-    avatar.setAttribute("aria-hidden", "true");
+    const avatar = makeElement("img", "avatar");
+    avatar.src = "./assets/nwp-avatar.jpg";
+    avatar.alt = "";
+    avatar.loading = "lazy";
+    avatar.decoding = "async";
     const authorBlock = makeElement("div");
     authorBlock.append(
       makeElement("div", "author", PAGE_NAME),
       makeElement("div", "date", formatDate(post))
     );
-    const kind = makeElement("span", "kind", isReel(post.url) ? "Reel" : "Post");
-    head.append(avatar, authorBlock, kind);
+    head.append(avatar, authorBlock);
     article.append(head);
 
     if (post.description) article.append(makeElement("p", "description", post.description));
 
-    const embed = state.embeds.get(post.url);
-    if (embed && embed.status === "resolved") {
-      const shell = makeElement("div", "embed-shell");
-      const placeholder = makeElement("div", "embed-placeholder");
-      placeholder.append(
-        makeElement("span", "embed-label", isReel(post.url) ? "Facebook video embed" : "Facebook post embed")
-      );
-      const button = makeElement("button", "embed-button", "Load embed");
-      button.type = "button";
-      button.addEventListener("click", () => activateEmbed(shell, post, button));
-      placeholder.append(button);
-      shell.append(placeholder);
-      article.append(shell);
-    } else {
-      article.append(makeElement("p", "source-note", "Facebook embed is not available in this archive record."));
-    }
+    const shell = makeElement("div", "embed-shell");
+    const placeholder = makeElement("div", "embed-placeholder");
+    placeholder.append(
+      makeElement("span", "embed-label", isReel(post.url) ? "Loading reel/video embed…" : "Loading Facebook post embed…")
+    );
+    shell.append(placeholder);
+    article.append(shell);
+    observeEmbed(shell, post);
 
     const footer = makeElement("div", "post-footer");
     const link = makeElement("a", "", "Open original on Facebook ↗");
@@ -290,7 +305,8 @@
       state.posts = posts.filter(post =>
         typeof post.url === "string" && validFacebookUrl(post.url) &&
         (post.description === null || typeof post.description === "string") &&
-        (post.publishedDate === null || typeof post.publishedDate === "string")
+        (post.publishedDate === null || typeof post.publishedDate === "string") &&
+        (post.publishedAt === undefined || post.publishedAt === null || typeof post.publishedAt === "string")
       );
       state.embeds = new Map(embeds
         .filter(embed => typeof embed.url === "string" && embed.status === "resolved" && typeof embed.html === "string")

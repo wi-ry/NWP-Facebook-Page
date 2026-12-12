@@ -1,6 +1,6 @@
-# New Westminster Progress — Independent Post Archive
+# New Westminster Progressives (NWP) — Independent Post Archive
 
-A small, static archive of selected public post permalinks from the New Westminster Progress Facebook Page.
+A small, static archive of selected public post permalinks from the New Westminster Progressives (NWP) Facebook Page.
 
 The site is intentionally independent of Facebook's feed and discovery APIs. Post permalinks and optional maintainer-supplied descriptions/dates are stored in JSONL. Facebook's official embed SDK is loaded only after a visitor chooses to load an individual embed.
 
@@ -20,7 +20,7 @@ Do not open `index.html` directly as a `file://` URL: browsers generally block t
 
 - `collector/archive/posts.jsonl` is the source of truth for selected post permalinks and archive metadata.
 - `collector/archive/oembed.jsonl` stores the corresponding Meta oEmbed responses.
-- The viewer joins records by their canonical Facebook URL and never injects the returned oEmbed HTML. It uses Facebook's SDK to render an embed after the visitor clicks **Load embed**.
+- The viewer joins records by their canonical Facebook URL and never injects the returned oEmbed HTML. It uses Facebook's SDK to lazily render posts and Reels as their cards enter the viewport.
 
 The first seven collected posts and their successful oEmbed responses are included as the initial archive dataset. Publication dates and descriptions are not inferred when they have not been recorded.
 
@@ -30,7 +30,7 @@ See [collector/README.md](collector/README.md) for setup, manual permalink colle
 
 ## Hosting
 
-The site is static and can be deployed from the repository root to GitHub Pages or Cloudflare Pages. The existing GitHub Pages workflow deploys from `main`; test-branch changes are not published by that workflow.
+The site is static and can be deployed from the repository root to GitHub Pages or Cloudflare Pages. The GitHub Pages workflow deploys on pushes to `main` or can be run manually. It publishes only `index.html`, `assets/`, and the two archive JSONL files.
 
 ## Important limitations
 

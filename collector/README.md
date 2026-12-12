@@ -1,6 +1,6 @@
 # NWP Facebook collector and archive data
 
-A local, human-assisted Playwright collector and Meta oEmbed resolver for the static archive viewer in the repository root. The archive writer still uses manually entered records; an experimental DOM inspector now discovers matching post and Reel permalinks while you scroll, and captures nearby DOM evidence for review. It does not yet turn those discoveries into archive records or extract verified publication dates.
+A local Playwright collector based on [fbtool](https://github.com/mharizanov/fbtool) and a Meta oEmbed resolver for the static archive viewer in the repository root. The collector captures Facebook's GraphQL feed payloads, extracts public Page post permalinks and creation timestamps, and exports them into this repository's JSONL archive.
 
 Automated collection from Facebook may require prior written permission under Meta's terms. Playwright does not change those requirements. This prototype does not bypass login, CAPTCHA, access controls, or anti-automation measures.
 
@@ -8,8 +8,9 @@ Automated collection from Facebook may require prior written permission under Me
 
 - Node.js 22 or newer
 - npm
-- Git (only needed for `--publish`)
-- Chromium installed by Playwright
+- Python 3.11 or newer
+- Google Chrome
+- Git (only needed for submodule setup or `--publish`)
 
 ## Setup
 
@@ -17,35 +18,36 @@ From this directory:
 
 ```powershell
 npm install
-npx playwright install chromium
+git submodule update --init --recursive
+python -m venv .venv
+.venv/Scripts/python -m pip install -r fbtool/requirements.txt
 npm run check
 npm test
-npm start
 ```
 
-The first run opens Chromium. Log in manually if required. The browser profile is saved under `browser-profile/` and is excluded from Git. Do not copy it into the repository or share it.
+Activate the virtual environment before running collector commands, or replace `python` in the scripts with the virtual-environment interpreter. The collector uses Google Chrome and an existing persistent browser profile under `browser-profile/`, which is excluded from Git. Do not copy or share this profile.
 
-
-## Inspect Page DOM while scrolling
-
-The experimental DOM inspector scans the rendered page while you scroll normally. It records newly encountered permalinks matching the NWP post path or Facebook Reel path, then captures a bounded snapshot of the permalink's ancestor elements, nearby `time` elements, and date-like `title` / `aria-label` attributes.
-
-Run it from this directory:
+Before the first collection, log in manually:
 
 ```powershell
-npm run inspect
+npm run collect -- --login
 ```
 
-Log in if needed, scroll the Page, then press Enter in the terminal to finish. The output is written locally to `diagnostics/dom-discoveries.jsonl`; that directory is excluded from Git because DOM snapshots may contain personal information. This diagnostic does not modify `archive/posts.jsonl`, collect comments, or publish anything.
+The login window closes after Facebook sets the saved session cookie. Then scrape and export the Page feed:
 
-The first user-reported observation is recorded in `fixtures/user-dom-observations.jsonl`. It stores the permalink, relative date, and absolute date as supplied; it is not a raw HTML capture. The inspector is exploratory: Facebook's DOM structure may change, and the captured ancestor snapshots must be reviewed before we implement reliable post/date selectors.
+```powershell
+npm run collect
+```
+
+This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, and merges Page posts and exact creation timestamps into `archive/posts.jsonl`. Facebook GraphQL payload structure can change; fbtool's upstream diagnostics and tests are the first place to diagnose collection failures.
+
 
 ## Publishing to GitHub
 
 The collector saves records locally by default. To commit and push the archive, run:
 
 ```powershell
-npm start -- --publish
+npm run collect -- --publish
 ```
 
 Publishing is intentionally refused on `main` or `master`. Use a testing branch and configure Git authentication before enabling this option.
@@ -59,12 +61,13 @@ Each line in `archive/posts.jsonl` is one record:
   "url": "https://www.facebook.com/nwprogress/posts/example",
   "description": "Optional description",
   "publishedDate": "2026-12-12",
+  "publishedAt": "2026-12-12T08:30:00",
   "addedAt": "2026-12-12T00:00:00.000Z",
-  "source": "manual"
+  "source": "fbtool"
 }
 ```
 
-The URL is the record's unique key. Re-entering an existing URL is ignored.
+The URL is the record's unique key. `publishedDate` is the calendar date; `publishedAt` is the exact local timestamp when fbtool provides one. The viewer shows relative time for exact timestamps less than 24 hours old. Existing manually maintained records are preserved, and fbtool fills missing descriptions or publication dates. `source` is `manual` for legacy maintainer-entered records and `fbtool` for records first discovered by the GraphQL collector.
 
 ## Resolve Facebook embeds
 
@@ -88,12 +91,12 @@ The resolver uses sequential requests and does not attempt to bypass login, acce
 
 ## Static archive viewer
 
-The repository-root `index.html` reads `archive/posts.jsonl` and `archive/oembed.jsonl` from this directory. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The viewer displays archive metadata and loads Facebook's official embed SDK only after a visitor clicks **Load embed**. It does not inject the API-returned HTML.
+The repository-root `index.html` reads `archive/posts.jsonl` and `archive/oembed.jsonl` from this directory. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The viewer separates posts and Reels/videos into tabs and lazily loads Facebook's official embed SDK as cards enter the viewport. It does not inject the API-returned HTML.
 
 ## Current limitations
 
-- Post discovery and permalink selection are manual.
-- It does not download media, comments, reactions, or post text.
-- It does not crawl or discover Page posts automatically.
+- Collection is incremental and may require Facebook login or manual checkpoint resolution.
+- fbtool depends on Facebook's undocumented GraphQL payload structure, which can change.
+- The exporter does not download media or comments into the archive.
 - oEmbed resolution is available as a separate command; it only resolves URLs already in the local archive.
-- It does not schedule itself. Scheduling a browser-based interactive session is a separate design decision.
+- Scheduling is not built in.

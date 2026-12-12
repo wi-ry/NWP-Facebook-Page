@@ -4,3 +4,6 @@ browser-profile/
 .env
 *.log
 diagnostics/
+archive/fbtool.db
+fbtool-summaries/
+fbtool-runs/

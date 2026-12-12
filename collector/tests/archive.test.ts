@@ -41,6 +41,7 @@ test("saves and reloads archive records without duplicates", async () => {
     url: "https://www.facebook.com/nwprogress/posts/123",
     description: "Example post",
     publishedDate: "2026-12-12",
+    publishedAt: "2026-12-12T08:30:00",
     addedAt: "2026-12-12T00:00:00.000Z",
     source: "manual"
   };

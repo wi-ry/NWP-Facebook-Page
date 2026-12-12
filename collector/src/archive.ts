@@ -11,19 +11,27 @@ function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
     throw new Error(`Archive line ${lineNumber} must contain a JSON object.`);
   }
 
-  const { url, description, publishedDate, addedAt, source } = value;
+  const { url, description, publishedDate, publishedAt, addedAt, source } = value;
 
   if (
     typeof url !== "string" ||
     !(description === null || typeof description === "string") ||
     !(publishedDate === null || typeof publishedDate === "string") ||
+    (publishedAt !== undefined && !(publishedAt === null || typeof publishedAt === "string")) ||
     typeof addedAt !== "string" ||
-    source !== "manual"
+    (source !== "manual" && source !== "fbtool")
   ) {
     throw new Error(`Archive line ${lineNumber} has an invalid record shape.`);
   }
 
-  return { url, description, publishedDate, addedAt, source };
+  return {
+    url,
+    description,
+    publishedDate,
+    ...(publishedAt === undefined ? {} : { publishedAt }),
+    addedAt,
+    source
+  };
 }
 
 export async function loadArchive(

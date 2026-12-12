@@ -1,0 +1,19 @@
+groups:
+  - slug: "nwprogress"
+    name: "New Westminster Progressives"
+    type: page
+
+days_back: 60
+headless: true
+max_scrolls: 300
+scroll_pause_ms: 2500
+overlap_hours: 24
+
+provider: openai
+model: gpt-5.5
+reasoning_effort: medium
+
+profile_dir: ../browser-profile
+db_path: ../archive/fbtool.db
+output_dir: ../fbtool-summaries
+runs_dir: ../fbtool-runs
