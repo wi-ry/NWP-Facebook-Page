@@ -94,6 +94,13 @@ class ExportFbtoolTests(unittest.TestCase):
                             "2026-12-09T00:00:00Z",
                         ),
                         (
+                            "newwestminster",
+                            "https://www.facebook.com/newwestminster/posts/current-slug",
+                            "City post collected under its own source slug",
+                            "2026-12-09T12:00:00",
+                            "2026-12-10T00:00:00Z",
+                        ),
+                        (
                             "61597455809774",
                             "https://www.facebook.com/anotherpage/posts/wrong",
                             "Wrong page",
@@ -115,7 +122,7 @@ class ExportFbtoolTests(unittest.TestCase):
 
             counts = export_fbtool.export_archives(database_path)
 
-            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 3, "newwestminster": 2})
+            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 3, "newwestminster": 3})
             nwp_records = [
                 json.loads(line) for line in nwp_path.read_text().splitlines()
             ]
@@ -135,7 +142,7 @@ class ExportFbtoolTests(unittest.TestCase):
             city_records = [json.loads(line) for line in city_path.read_text().splitlines()]
             self.assertEqual(
                 {record["description"] for record in city_records},
-                {"City of New Westminster post", "Previously misclassified City post"},
+                {"City of New Westminster post", "Previously misclassified City post", "City post collected under its own source slug"},
             )
 
             nwp_before = nwp_path.read_bytes()
