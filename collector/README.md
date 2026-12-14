@@ -1,6 +1,6 @@
 # NWP Facebook collector and archive data
 
-A local collector using the [fbtool](https://github.com/mharizanov/fbtool) submodule. fbtool captures Facebook GraphQL feed payloads; the exporter writes the NWP Page and Mayor of New Westminster profile posts, descriptions, comments, and exact publication timestamps to separate JSONL archives.
+A local collector using the [fbtool](https://github.com/mharizanov/fbtool) submodule. fbtool captures Facebook GraphQL feed payloads; the exporter writes the NWP Page, Mayor of New Westminster profile, and City of New Westminster Page posts, descriptions, comments, and exact publication timestamps to separate JSONL archives.
 
 Automated collection from Facebook may require prior written permission under Meta's terms. Playwright does not change those requirements. This prototype does not bypass login, CAPTCHA, access controls, or anti-automation measures.
 
@@ -33,7 +33,7 @@ From Git Bash or another Bash shell, run:
 bash update.sh
 ```
 
-The script runs the TypeScript and Python checks, then collects both the NWP Page and the Mayor of New Westminster profile at `profile.php?id=61597455809774` into separate archives. It adds the Mayor feed to an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
+The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster` into separate archives. It ensures both the Mayor and City feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
 
 ```bash
 bash update.sh --login
@@ -61,7 +61,7 @@ The login window closes after Facebook sets the saved session cookie. Then scrap
 npm run collect
 ```
 
-This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports NWP records to `archive/posts.jsonl` and Mayor of New Westminster profile records to `archive/profile-61597455809774.jsonl`. It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
+This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports NWP records to `archive/posts.jsonl`, Mayor of New Westminster profile records to `archive/profile-61597455809774.jsonl`, and City of New Westminster Page records to `archive/profile-newwestminster.jsonl`. It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
 
 
 ## Publishing to GitHub
@@ -116,7 +116,7 @@ The resolver uses sequential requests and does not attempt to bypass login, acce
 
 ## Static archive viewer
 
-The repository-root `index.html` reads `collector/archive/posts.jsonl` for the NWP Page column and `collector/archive/profile-61597455809774.jsonl` for the Mayor of New Westminster profile column. The collector maintains these archives separately and is configured to collect both feeds. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The columns display side-by-side on desktop and use a sticky tab switcher on mobile. Each archive has independent search, date sorting, year/month filters, and ten-post pagination. Year/month filters use recorded publication dates; posts without a publication date remain visible when no date filter is selected. Facebook embeds load lazily as cards approach the viewport. The viewer does not inject API-returned HTML.
+The repository-root `index.html` reads `collector/archive/posts.jsonl` for NWP, `collector/archive/profile-61597455809774.jsonl` for the Mayor of New Westminster, and `collector/archive/profile-newwestminster.jsonl` for the City of New Westminster. The collector maintains these archives separately and is configured to collect all three feeds. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The columns display side-by-side on desktop and use a sticky tab switcher on mobile. Each archive has independent search, date sorting, year/month filters, and ten-post pagination. Year/month filters use recorded publication dates; posts without a publication date remain visible when no date filter is selected. Facebook embeds load lazily as cards approach the viewport. The viewer does not inject API-returned HTML.
 
 ## Current limitations
 
