@@ -36,6 +36,7 @@ jobs:
           cp -R assets _site/assets
           cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
           cp collector/archive/profile-61597455809774.jsonl _site/collector/archive/profile-61597455809774.jsonl
+          cp collector/archive/profile-newwestminster.jsonl _site/collector/archive/profile-newwestminster.jsonl
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
