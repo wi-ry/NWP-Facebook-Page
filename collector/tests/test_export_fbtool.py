@@ -87,7 +87,7 @@ class ExportFbtoolTests(unittest.TestCase):
                             "2026-12-04T00:00:00Z",
                         ),
                         (
-                            "newwestminster",
+                            "61597455809774",
                             "https://www.facebook.com/newwestminster/posts/new",
                             "City of New Westminster post",
                             "2026-12-08T12:00:00",
@@ -115,7 +115,7 @@ class ExportFbtoolTests(unittest.TestCase):
 
             counts = export_fbtool.export_archives(database_path)
 
-            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 2, "newwestminster": 2})
+            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 3, "newwestminster": 2})
             nwp_records = [
                 json.loads(line) for line in nwp_path.read_text().splitlines()
             ]
@@ -143,7 +143,7 @@ class ExportFbtoolTests(unittest.TestCase):
             counts = export_fbtool.export_archives(
                 database_path, archive_slugs=["61597455809774"]
             )
-            self.assertEqual(counts, {"61597455809774": 2})
+            self.assertEqual(counts, {"61597455809774": 3})
             self.assertEqual(nwp_path.read_bytes(), nwp_before)
             self.assertEqual(city_path.read_bytes(), city_before)
 
