@@ -5,6 +5,9 @@ groups:
   - slug: "61597455809774"
     name: "Mayor of New Westminster"
     type: page
+  - slug: "newwestminster"
+    name: "City of New Westminster"
+    type: page
 
 days_back: 60
 headless: true
