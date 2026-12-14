@@ -183,6 +183,8 @@ def export_archives(
     for row in rows:
         slug = row["group_slug"]
         url = canonical_url(row["permalink"])
+        if slug == PROFILE_ID and is_city_post(url or "") and CITY_SLUG in selected_archives:
+            slug = CITY_SLUG
         archive = archive_for_post(slug, url)
         if not archive:
             continue
