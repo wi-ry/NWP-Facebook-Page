@@ -5,11 +5,37 @@ import yaml
 
 CONFIG_PATH = Path(__file__).resolve().parent / "fbtool" / "config.yaml"
 PROFILE_ID = "61597455809774"
-PROFILE_GROUP = {
-    "slug": PROFILE_ID,
-    "name": "Mayor of New Westminster",
-    "type": "page",
-}
+GROUPS = [
+    {
+        "slug": PROFILE_ID,
+        "name": "Mayor of New Westminster",
+        "type": "page",
+    },
+    {
+        "slug": "newwestminster",
+        "name": "City of New Westminster",
+        "type": "page",
+    },
+]
+
+
+def ensure_group(groups: list, expected: dict) -> bool:
+    slug = expected["slug"]
+    for group in groups:
+        if not isinstance(group, dict) or str(group.get("slug", "")) != slug:
+            continue
+        if str(group.get("type", "group")).lower() != "page":
+            raise ValueError(
+                f"{CONFIG_PATH}: Facebook source {slug} must be configured "
+                "with type: page."
+            )
+        if group.get("name") != expected["name"]:
+            group["name"] = expected["name"]
+            return True
+        return False
+
+    groups.append(expected.copy())
+    return True
 
 
 def main() -> None:
@@ -18,29 +44,16 @@ def main() -> None:
     if not isinstance(groups, list):
         raise ValueError(f"{CONFIG_PATH}: 'groups' must be a YAML list.")
 
-    for group in groups:
-        if not isinstance(group, dict) or str(group.get("slug", "")) != PROFILE_ID:
-            continue
-        if str(group.get("type", "group")).lower() != "page":
-            raise ValueError(
-                f"{CONFIG_PATH}: Facebook ID {PROFILE_ID} must be configured "
-                "with type: page."
-            )
-        if group.get("name") != PROFILE_GROUP["name"]:
-            group["name"] = PROFILE_GROUP["name"]
-            CONFIG_PATH.write_text(
-                yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
-                encoding="utf-8",
-            )
-            print(f"Updated the Mayor of New Westminster feed in {CONFIG_PATH}.")
-        return
+    changed = False
+    for expected in GROUPS:
+        changed = ensure_group(groups, expected) or changed
 
-    groups.append(PROFILE_GROUP)
-    CONFIG_PATH.write_text(
-        yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
-        encoding="utf-8",
-    )
-    print(f"Added the Mayor of New Westminster feed to {CONFIG_PATH}.")
+    if changed:
+        CONFIG_PATH.write_text(
+            yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+        )
+        print(f"Ensured the Mayor and City of New Westminster feeds in {CONFIG_PATH}.")
 
 
 if __name__ == "__main__":

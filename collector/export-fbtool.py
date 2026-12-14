@@ -8,16 +8,21 @@ DB_PATH = COLLECTOR_DIR / "archive" / "fbtool.db"
 
 
 PROFILE_ID = "61597455809774"
+CITY_SLUG = "newwestminster"
 
 def is_nwp_post(url: str) -> bool:
     path = urlsplit(url).path.lower()
     return path.startswith("/nwprogress/posts/") or path.startswith("/reel/")
 
 
+def is_city_post(url: str) -> bool:
+    return urlsplit(url).path.lower().startswith("/newwestminster/posts/")
+
+
 def is_mayor_post(url: str) -> bool:
     parts = urlsplit(url)
     path = parts.path.lower()
-    if path.startswith((f"/{PROFILE_ID}/posts/", "/newwestminster/posts/")):
+    if path.startswith(f"/{PROFILE_ID}/posts/"):
         return True
     if path != "/permalink.php":
         return False
@@ -33,6 +38,10 @@ ARCHIVES = {
     "61597455809774": {
         "path": COLLECTOR_DIR / "archive" / "profile-61597455809774.jsonl",
         "accept": is_mayor_post,
+    },
+    CITY_SLUG: {
+        "path": COLLECTOR_DIR / "archive" / "profile-newwestminster.jsonl",
+        "accept": is_city_post,
     },
 }
 
@@ -163,9 +172,19 @@ def export_archives(
         for slug, config in selected_archives.items()
     }
 
+    # Older exports incorrectly classified City Page posts under the Mayor profile.
+    # Move those records to the City archive when both archives are being maintained.
+    if PROFILE_ID in archives and CITY_SLUG in archives:
+        for url, record in list(archives[PROFILE_ID].items()):
+            if is_city_post(url):
+                archives[CITY_SLUG].setdefault(url, record)
+                del archives[PROFILE_ID][url]
+
     for row in rows:
         slug = row["group_slug"]
         url = canonical_url(row["permalink"])
+        if slug == PROFILE_ID and is_city_post(url or "") and CITY_SLUG in selected_archives:
+            slug = CITY_SLUG
         archive = archive_for_post(slug, url)
         if not archive:
             continue

@@ -21,7 +21,7 @@
     .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
     .intro p{color:var(--muted);margin:0;font-size:.94rem}
     .archive-tabs{display:none}
-    .archives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+    .archives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
     .archive-column{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px}
     .archive-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
     .archive-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.55rem;margin:0}
@@ -61,7 +61,7 @@
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
     @media(max-width:1380px){.archives{grid-template-columns:1fr}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;border:1px solid #d0d5dd;border-radius:8px;padding:10px 8px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d0d5dd;border-radius:8px;padding:7px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab img{display:block;width:40px;height:40px;max-width:100%;border-radius:50%;object-fit:cover}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -81,8 +81,9 @@
       </div>
     </section>
     <nav class="archive-tabs" aria-label="Choose archive">
-      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-controls="nwp-archive" aria-pressed="true">NWP</button>
-      <button class="archive-tab" type="button" data-archive-tab="profile" aria-controls="profile-archive" aria-pressed="false">Mayor of New Westminster</button>
+      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-label="NWP" title="NWP" aria-controls="nwp-archive" aria-pressed="true"><img src="./assets/nwp-avatar.jpg" alt=""></button>
+      <button class="archive-tab" type="button" data-archive-tab="profile" aria-label="Mayor of New Westminster" title="Mayor of New Westminster" aria-controls="profile-archive" aria-pressed="false"><img src="./assets/mayor-avatar.jpg" alt=""></button>
+      <button class="archive-tab" type="button" data-archive-tab="city" aria-label="City of New Westminster" title="City of New Westminster" aria-controls="city-archive" aria-pressed="false"><img src="./assets/city-of-new-westminster-avatar.jpg" alt=""></button>
     </nav>
     <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
     <div class="archives">
@@ -172,6 +173,49 @@
         </section>
         <nav class="pagination" aria-label="Mayor of New Westminster post pagination" hidden></nav>
       </section>
+      <section class="archive-column" id="city-archive" data-archive="city" aria-labelledby="city-heading">
+        <div class="archive-heading">
+          <h2 id="city-heading">City of New Westminster</h2>
+          <span class="result-count" id="city-result-count" aria-live="polite">Loading…</span>
+        </div>
+        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/newwestminster" target="_blank" rel="noopener noreferrer">the City of New Westminster Facebook Page</a>.</p>
+        <div class="toolbar">
+          <label class="sr-only" for="city-search">Search City of New Westminster posts</label>
+          <input class="search" id="city-search" type="search" placeholder="Search City of New Westminster posts…" autocomplete="off">
+          <label class="sr-only" for="city-sort">Sort City of New Westminster posts</label>
+          <select class="sort" id="city-sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </div>
+        <div class="date-filters">
+          <label class="sr-only" for="city-year">Filter City of New Westminster posts by year</label>
+          <select class="date-filter year-filter" id="city-year">
+            <option value="">All years</option>
+          </select>
+          <label class="sr-only" for="city-month">Filter City of New Westminster posts by month</label>
+          <select class="date-filter month-filter" id="city-month">
+            <option value="">All months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <nav class="pagination" aria-label="City of New Westminster post pagination" hidden></nav>
+        <section class="feed" id="city-feed" aria-label="City of New Westminster archived posts">
+          <div class="state">Loading the City of New Westminster archive…</div>
+        </section>
+        <nav class="pagination" aria-label="City of New Westminster post pagination" hidden></nav>
+      </section>
     </div>
   </main>
   <footer>
@@ -193,6 +237,12 @@
       postsUrl: "./collector/archive/profile-61597455809774.jsonl",
       pageName: "Mayor of New Westminster",
       avatar: "./assets/mayor-avatar.jpg"
+    },
+    city: {
+      label: "City of New Westminster",
+      postsUrl: "./collector/archive/profile-newwestminster.jsonl",
+      pageName: "City of New Westminster",
+      avatar: "./assets/city-of-new-westminster-avatar.jpg"
     }
   };
   const PAGE_SIZE = 10;
@@ -201,7 +251,8 @@
     activeArchive: "nwp",
     archives: {
       nwp: { posts: [], error: null, loading: true, page: 1 },
-      profile: { posts: [], error: null, loading: true, page: 1 }
+      profile: { posts: [], error: null, loading: true, page: 1 },
+      city: { posts: [], error: null, loading: true, page: 1 }
     },
     sdkPromise: null,
     embedObserver: null
@@ -594,9 +645,7 @@
     state.activeArchive = archiveKey;
     updateArchiveVisibility();
     if (mobileArchiveQuery.matches) {
-      document.getElementById(
-        archiveKey === "nwp" ? "nwp-archive" : "profile-archive"
-      ).scrollIntoView({ block: "start" });
+      document.getElementById(archiveKey + "-archive").scrollIntoView({ block: "start" });
     }
   }
 
