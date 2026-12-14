@@ -61,7 +61,7 @@
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
     @media(max-width:1380px){.archives{grid-template-columns:1fr}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;border:1px solid #d0d5dd;border-radius:8px;padding:10px 8px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d0d5dd;border-radius:8px;padding:7px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab img{display:block;width:40px;height:40px;max-width:100%;border-radius:50%;object-fit:cover}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -81,9 +81,9 @@
       </div>
     </section>
     <nav class="archive-tabs" aria-label="Choose archive">
-      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-controls="nwp-archive" aria-pressed="true">NWP</button>
-      <button class="archive-tab" type="button" data-archive-tab="profile" aria-controls="profile-archive" aria-pressed="false">Mayor of New Westminster</button>
-      <button class="archive-tab" type="button" data-archive-tab="city" aria-controls="city-archive" aria-pressed="false">City of New Westminster</button>
+      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-label="NWP" title="NWP" aria-controls="nwp-archive" aria-pressed="true"><img src="./assets/nwp-avatar.jpg" alt=""></button>
+      <button class="archive-tab" type="button" data-archive-tab="profile" aria-label="Mayor of New Westminster" title="Mayor of New Westminster" aria-controls="profile-archive" aria-pressed="false"><img src="./assets/mayor-avatar.jpg" alt=""></button>
+      <button class="archive-tab" type="button" data-archive-tab="city" aria-label="City of New Westminster" title="City of New Westminster" aria-controls="city-archive" aria-pressed="false"><img src="./assets/city-of-new-westminster-avatar.jpg" alt=""></button>
     </nav>
     <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
     <div class="archives">
