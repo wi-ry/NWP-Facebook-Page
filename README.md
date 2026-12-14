@@ -14,7 +14,7 @@ py -m http.server 8000
 
 Open [http://localhost:8000](http://localhost:8000). Do not open `index.html` directly with a `file://` URL; browsers generally block the archive data fetches in that context.
 
-The archive displays three independent sources: the NWP Page, the [Mayor of New Westminster's Facebook profile](https://www.facebook.com/profile.php?id=61597455809774), and the [City of New Westminster Facebook Page](https://www.facebook.com/newwestminster). Each has its own archive, search, date sorting, year/month filters, and pagination. Each archive has independent search, date sorting, year/month filters, and pagination. Date filters use recorded publication dates; posts without one remain visible when no date filter is selected. Facebook embeds load automatically as their cards approach the viewport. This contacts Facebook; the content remains hosted and controlled by Facebook. Avatars are served locally from `assets/`.
+The archive displays three independent sources: the NWP Page, the [Mayor of New Westminster's Facebook profile](https://www.facebook.com/profile.php?id=61597455809774), and the [City of New Westminster Facebook Page](https://www.facebook.com/newwestminster). Each has its own archive, search, date sorting, year/month filters, and pagination. Date filters use recorded publication dates; posts without one remain visible when no date filter is selected. Facebook embeds load automatically as their cards approach the viewport. This contacts Facebook; the content remains hosted and controlled by Facebook. Avatars are served locally from `assets/`.
 
 ## Archive data
 
