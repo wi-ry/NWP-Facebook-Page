@@ -56,7 +56,8 @@ async function main(): Promise<void> {
     await publishArchive(
       [
         "collector/archive/posts.jsonl",
-        "collector/archive/profile-61597455809774.jsonl"
+        "collector/archive/profile-61597455809774.jsonl",
+        "collector/archive/profile-newwestminster.jsonl"
       ],
       "chore(archive): collect Facebook Page posts with fbtool"
     );
