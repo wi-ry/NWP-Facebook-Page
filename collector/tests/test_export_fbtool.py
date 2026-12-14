@@ -19,6 +19,7 @@ class ExportFbtoolTests(unittest.TestCase):
             database_path = directory / "fbtool.db"
             nwp_path = directory / "posts.jsonl"
             profile_path = directory / "profile.jsonl"
+            city_path = directory / "city.jsonl"
             original_archives = export_fbtool.ARCHIVES
             export_fbtool.ARCHIVES = {
                 "nwprogress": {
@@ -28,6 +29,10 @@ class ExportFbtoolTests(unittest.TestCase):
                 "61597455809774": {
                     "path": profile_path,
                     "accept": export_fbtool.is_mayor_post,
+                },
+                "newwestminster": {
+                    "path": city_path,
+                    "accept": export_fbtool.is_city_post,
                 },
             }
             self.addCleanup(setattr, export_fbtool, "ARCHIVES", original_archives)
@@ -39,8 +44,16 @@ class ExportFbtoolTests(unittest.TestCase):
                 "addedAt": "2026-01-01T00:00:00.000Z",
                 "source": "manual",
             }
+            existing_city_post = {
+                "url": "https://www.facebook.com/newwestminster/posts/legacy-city",
+                "description": "Previously misclassified City post",
+                "publishedDate": "2026-11-30",
+                "addedAt": "2026-12-01T00:00:00.000Z",
+                "source": "fbtool",
+            }
             profile_path.write_text(
-                json.dumps(existing_profile_post) + "\n", encoding="utf-8"
+                "\n".join(json.dumps(record) for record in [existing_profile_post, existing_city_post]) + "\n",
+                encoding="utf-8",
             )
 
             connection = sqlite3.connect(database_path)
@@ -68,10 +81,17 @@ class ExportFbtoolTests(unittest.TestCase):
                         ),
                         (
                             "61597455809774",
-                            "https://www.facebook.com/newwestminster/posts/new",
+                            "https://www.facebook.com/61597455809774/posts/new",
                             "Mayor of New Westminster post",
                             "2026-12-03T12:00:00",
                             "2026-12-04T00:00:00Z",
+                        ),
+                        (
+                            "newwestminster",
+                            "https://www.facebook.com/newwestminster/posts/new",
+                            "City of New Westminster post",
+                            "2026-12-08T12:00:00",
+                            "2026-12-09T00:00:00Z",
                         ),
                         (
                             "61597455809774",
@@ -95,7 +115,7 @@ class ExportFbtoolTests(unittest.TestCase):
 
             counts = export_fbtool.export_archives(database_path)
 
-            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 3})
+            self.assertEqual(counts, {"nwprogress": 1, "61597455809774": 2, "newwestminster": 2})
             nwp_records = [
                 json.loads(line) for line in nwp_path.read_text().splitlines()
             ]
@@ -112,12 +132,20 @@ class ExportFbtoolTests(unittest.TestCase):
                 },
             )
 
+            city_records = [json.loads(line) for line in city_path.read_text().splitlines()]
+            self.assertEqual(
+                {record["description"] for record in city_records},
+                {"City of New Westminster post", "Previously misclassified City post"},
+            )
+
             nwp_before = nwp_path.read_bytes()
+            city_before = city_path.read_bytes()
             counts = export_fbtool.export_archives(
                 database_path, archive_slugs=["61597455809774"]
             )
-            self.assertEqual(counts, {"61597455809774": 3})
+            self.assertEqual(counts, {"61597455809774": 2})
             self.assertEqual(nwp_path.read_bytes(), nwp_before)
+            self.assertEqual(city_path.read_bytes(), city_before)
 
 
 if __name__ == "__main__":
