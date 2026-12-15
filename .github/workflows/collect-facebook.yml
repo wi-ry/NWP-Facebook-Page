@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   schedule:
     # Once daily at 16:00 UTC (08:00 Pacific during standard time).
-    - cron: "0 16 * * *"
+    - cron: "45 14 * * *"
+    - cron: "45 2 * * *"
 
 permissions:
   contents: write
