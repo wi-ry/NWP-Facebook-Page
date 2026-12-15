@@ -3,7 +3,6 @@ name: Collect Facebook archive feeds
 on:
   workflow_dispatch:
   schedule:
-    # Once daily at 16:00 UTC (08:00 Pacific during standard time).
     - cron: "50 7 * * *"
       timezone: 'America/Vancouver'
     - cron: "50 19 * * *"
