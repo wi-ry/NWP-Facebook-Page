@@ -55,7 +55,7 @@ jobs:
           python collector/ensure-profile-config.py
           if ($LASTEXITCODE -ne 0) { throw "fbtool profile configuration failed with exit code $LASTEXITCODE" }
 
-          @'
+          $profileConfigScript = @'
           import os
           from pathlib import Path
           import yaml
@@ -76,7 +76,8 @@ jobs:
               encoding="utf-8",
           )
           print(f"Using persistent Facebook profile: {profile_dir}")
-          '@ | python -
+          '@
+          $profileConfigScript | python -
           if ($LASTEXITCODE -ne 0) { throw "Persistent profile configuration failed with exit code $LASTEXITCODE" }
 
       - name: Collect and export feeds
