@@ -82,7 +82,7 @@ jobs:
               "\n"
               "\ndef _is_logged_in"
           )
-          close_replacement = '''            chromium_sandbox=True,
+          close_replacement = '''        chromium_sandbox=True,
               )
 
               storage_state_file = os.environ.get("FB_STORAGE_STATE_FILE")
