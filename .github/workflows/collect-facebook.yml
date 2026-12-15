@@ -66,27 +66,70 @@ jobs:
 
           echo "FB_STORAGE_STATE_FILE=$session_file" >> "$GITHUB_ENV"
 
-      - name: Configure fbtool to load the restored session
+      - name: Configure fbtool to import the restored session
         run: |
           python - <<'PY'
           from pathlib import Path
 
           source = Path("collector/fbtool/fbtool/scrape.py")
           text = source.read_text(encoding="utf-8")
-          anchor = '        args=["--disable-blink-features=AutomationControlled"],'
-          replacement = (
-              '        storage_state=os.environ.get("FB_STORAGE_STATE_FILE"),\n'
-              + anchor
+
+          launch = "    return pw.chromium.launch_persistent_context(\n"
+          launch_replacement = "    context = pw.chromium.launch_persistent_context(\n"
+          close = (
+              "        chromium_sandbox=True,\n"
+              "    )\n"
+              "\n"
+              "\ndef _is_logged_in"
           )
-          if replacement not in text:
-              if anchor not in text:
-                  raise SystemExit(
-                      "Could not find fbtool's persistent-context launch options; "
-                      "the submodule API may have changed."
-                  )
-              text = text.replace(anchor, replacement, 1)
+          close_replacement = '''            chromium_sandbox=True,
+              )
+
+              storage_state_file = os.environ.get("FB_STORAGE_STATE_FILE")
+              if storage_state_file:
+                  state = json.loads(Path(storage_state_file).read_text(encoding="utf-8"))
+                  if not isinstance(state, dict) or not isinstance(state.get("cookies"), list):
+                      raise RuntimeError("Invalid Playwright storage-state file.")
+
+                  if state["cookies"]:
+                      context.add_cookies(state["cookies"])
+
+                  origins = {
+                      entry["origin"]: entry.get("localStorage", [])
+                      for entry in state.get("origins", [])
+                      if isinstance(entry, dict) and isinstance(entry.get("origin"), str)
+                  }
+                  if origins:
+                      storage_by_origin = json.dumps(origins)
+                      context.add_init_script(
+                          """(() => {
+                              const storageByOrigin = STORAGE_BY_ORIGIN;
+                              const values = storageByOrigin[location.origin];
+                              if (values) {
+                                  for (const item of values) {
+                                      localStorage.setItem(item.name, item.value);
+                                  }
+                              }
+                          })();""".replace("STORAGE_BY_ORIGIN", storage_by_origin)
+                      )
+
+              return context
+
+
+          def _is_logged_in'''
+          if launch not in text or close not in text:
+              raise SystemExit(
+                  "fbtool's persistent-context implementation has changed; "
+                  "refusing to patch an unexpected version."
+              )
+
+          if "storage_state_file = os.environ.get(\"FB_STORAGE_STATE_FILE\")" not in text:
+              text = text.replace(launch, launch_replacement, 1)
+              text = text.replace(close, close_replacement, 1)
               source.write_text(text, encoding="utf-8")
-          print("Configured fbtool's persistent Chrome context to load the Actions session.")
+
+          compile(text, str(source), "exec")
+          print("Configured fbtool to import cookies and local storage into its persistent Chrome context.")
           PY
 
       - name: Prepare fbtool configuration
