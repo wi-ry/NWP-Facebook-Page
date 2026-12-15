@@ -31,12 +31,11 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: collector/fbtool/requirements.txt
+      - name: Verify installed Python
+        run: |
+          command -v python
+          python --version
+          python -m pip --version
 
       - name: Install fbtool dependencies and Chromium
         working-directory: collector
