@@ -47,15 +47,16 @@ ARCHIVES = {
 
 
 def canonical_url(raw_url: str | None) -> str | None:
-    if not raw_url:
+    if not isinstance(raw_url, str) or not raw_url.strip():
         return None
 
     try:
         parts = urlsplit(raw_url)
+        hostname = parts.hostname
     except ValueError:
         return None
 
-    if parts.hostname not in {"facebook.com", "www.facebook.com", "m.facebook.com"}:
+    if hostname not in {"facebook.com", "www.facebook.com", "m.facebook.com"}:
         return None
     if parts.scheme not in {"http", "https"}:
         return None
@@ -109,8 +110,105 @@ def post_comments(raw_text: str | None) -> list[dict[str, str | None]]:
     return comments
 
 
+def _is_empty(value: object) -> bool:
+    return value is None or value == "" or value == [] or value == {}
+
+
+def _comment_key(comment: object) -> tuple | None:
+    if isinstance(comment, dict):
+        author = comment.get("author")
+        text = comment.get("text")
+        if not isinstance(author, str):
+            author = ""
+        if not isinstance(text, str):
+            return None
+        normalized_text = " ".join(text.split())
+        if not normalized_text:
+            return None
+        return ("comment", author.strip(), normalized_text)
+
+    # Preserve unusual legacy comment values rather than silently discarding them.
+    try:
+        return ("legacy", json.dumps(comment, sort_keys=True, ensure_ascii=False))
+    except (TypeError, ValueError):
+        return ("legacy-repr", repr(comment))
+
+
+def merge_comments(existing: object, incoming: object) -> list:
+    """Union comment lists, preserving order and removing exact normalized duplicates."""
+    merged = []
+    seen = set()
+    for collection in (existing, incoming):
+        if not isinstance(collection, list):
+            continue
+        for comment in collection:
+            key = _comment_key(comment)
+            if key is None or key in seen:
+                continue
+            seen.add(key)
+            merged.append(comment)
+    return merged
+
+
+def _timestamp_sort_value(value: object):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    from datetime import datetime, timezone
+
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _earliest_timestamp(existing: object, incoming: object):
+    """Keep the chronologically earliest parseable timestamp; don't guess on invalid conflicts."""
+    if _is_empty(existing):
+        return incoming
+    if _is_empty(incoming):
+        return existing
+
+    existing_parsed = _timestamp_sort_value(existing)
+    incoming_parsed = _timestamp_sort_value(incoming)
+    if existing_parsed is None or incoming_parsed is None:
+        return existing
+    return incoming if incoming_parsed < existing_parsed else existing
+
+
+def merge_record(existing: dict, new_data: dict) -> dict:
+    """Merge duplicate records without discarding existing fields or incoming missing metadata."""
+    merged = existing.copy()
+
+    for key, value in new_data.items():
+        if key == "url":
+            if _is_empty(merged.get(key)) and not _is_empty(value):
+                merged[key] = value
+        elif key == "comments":
+            comments = merge_comments(merged.get(key), value)
+            if comments or "comments" in merged or not _is_empty(value):
+                merged[key] = comments
+        elif key == "addedAt":
+            merged[key] = _earliest_timestamp(merged.get(key), value)
+        elif key == "description":
+            current = merged.get(key)
+            if _is_empty(current):
+                if not _is_empty(value):
+                    merged[key] = value
+            elif isinstance(current, str) and isinstance(value, str):
+                if len(value) > len(current):
+                    merged[key] = value
+        elif _is_empty(merged.get(key)):
+            if not _is_empty(value):
+                merged[key] = value
+
+    return merged
+
+
 def load_existing(archive_path: Path) -> dict[str, dict]:
-    records = {}
+    records: dict[str, dict] = {}
     if not archive_path.exists():
         return records
 
@@ -125,10 +223,16 @@ def load_existing(archive_path: Path) -> dict[str, dict]:
             raise RuntimeError(
                 f"Invalid JSON on archive line {line_number}: {error}"
             ) from error
+        if not isinstance(record, dict):
+            raise RuntimeError(
+                f"Invalid archive record on line {line_number}: expected a JSON object, "
+                f"got {type(record).__name__}."
+            )
+
         url = canonical_url(record.get("url"))
         if url:
             record["url"] = url
-            records.setdefault(url, record)
+            records[url] = merge_record(records.get(url, {}), record)
     return records
 
 
@@ -177,7 +281,10 @@ def export_archives(
     if PROFILE_ID in archives and CITY_SLUG in archives:
         for url, record in list(archives[PROFILE_ID].items()):
             if is_city_post(url):
-                archives[CITY_SLUG].setdefault(url, record)
+                archives[CITY_SLUG][url] = merge_record(
+                    archives[CITY_SLUG].get(url, {}),
+                    record,
+                )
                 del archives[PROFILE_ID][url]
 
     for row in rows:
@@ -197,14 +304,14 @@ def export_archives(
         comments = post_comments(row["text"])
 
         if existing:
-            if existing.get("publishedDate") is None and published_date:
-                existing["publishedDate"] = published_date
-            if posted_at:
-                existing["publishedAt"] = posted_at
-            if existing.get("description") is None and description:
-                existing["description"] = description
-            if comments:
-                existing["comments"] = comments
+            records[url] = merge_record(existing, {
+                "publishedDate": published_date,
+                "publishedAt": posted_at,
+                "description": description,
+                "comments": comments,
+                "addedAt": row["scraped_at"],
+                "source": "fbtool",
+            })
             continue
 
         record = {
