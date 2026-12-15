@@ -128,7 +128,7 @@ def load_existing(archive_path: Path) -> dict[str, dict]:
         url = canonical_url(record.get("url"))
         if url:
             record["url"] = url
-            records[url] = record
+            records.setdefault(url, record)
     return records
 
 
