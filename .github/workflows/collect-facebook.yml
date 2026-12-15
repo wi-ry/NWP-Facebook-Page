@@ -18,12 +18,11 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 45
     env:
-      # Aurora's existing authenticated fbtool profile. Keep this path in sync
-      # with the local clone where `npm run collect -- --login` was used.
+      # Aurora's existing authenticated fbtool profile.
       FBTOOL_PROFILE_DIR: 'W:/Development/NWP-Facebook-Page/collector/browser-profile'
     defaults:
       run:
-        shell: bash
+        shell: pwsh
     steps:
       - name: Check out repository and fbtool submodule
         uses: actions/checkout@v4
@@ -33,7 +32,7 @@ jobs:
 
       - name: Verify installed Python
         run: |
-          command -v python
+          Get-Command python | Format-List Source
           python --version
           python -m pip --version
 
@@ -41,21 +40,24 @@ jobs:
         working-directory: collector
         run: |
           python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed with exit code $LASTEXITCODE" }
           python -m pip install -r fbtool/requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "fbtool dependency installation failed with exit code $LASTEXITCODE" }
           python -m playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw "Playwright Chromium installation failed with exit code $LASTEXITCODE" }
 
       - name: Prepare fbtool configuration and use Aurora's persistent profile
         run: |
-          if [ ! -f collector/fbtool/config.yaml ]; then
-            cp collector/fbtool.config.yaml collector/fbtool/config.yaml
-          fi
+          if (-not (Test-Path "collector/fbtool/config.yaml")) {
+            Copy-Item "collector/fbtool.config.yaml" "collector/fbtool/config.yaml"
+          }
 
           python collector/ensure-profile-config.py
+          if ($LASTEXITCODE -ne 0) { throw "fbtool profile configuration failed with exit code $LASTEXITCODE" }
 
-          python - <<'PY'
+          @'
           import os
           from pathlib import Path
-
           import yaml
 
           profile_dir = Path(os.environ["FBTOOL_PROFILE_DIR"])
@@ -74,7 +76,8 @@ jobs:
               encoding="utf-8",
           )
           print(f"Using persistent Facebook profile: {profile_dir}")
-          PY
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Persistent profile configuration failed with exit code $LASTEXITCODE" }
 
       - name: Collect and export feeds
         working-directory: collector
@@ -82,22 +85,25 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/collector/fbtool
         run: |
           python -m fbtool scrape
+          if ($LASTEXITCODE -ne 0) { throw "Facebook collection failed with exit code $LASTEXITCODE" }
           python export-fbtool.py
+          if ($LASTEXITCODE -ne 0) { throw "Facebook archive export failed with exit code $LASTEXITCODE" }
 
       - name: Commit updated archives
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add \
-            collector/archive/posts.jsonl \
-            collector/archive/profile-61597455809774.jsonl \
-            collector/archive/profile-newwestminster.jsonl
+          git add collector/archive/posts.jsonl collector/archive/profile-61597455809774.jsonl collector/archive/profile-newwestminster.jsonl
 
-          if git diff --cached --quiet; then
-            echo "No archive changes to publish."
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "No archive changes to publish."
             exit 0
-          fi
+          }
+          if ($LASTEXITCODE -ne 1) { throw "Unable to inspect staged archive changes (git exit code $LASTEXITCODE)" }
 
           git commit -m "chore(archive): update Facebook feeds"
+          if ($LASTEXITCODE -ne 0) { throw "Archive commit failed with exit code $LASTEXITCODE" }
           git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { throw "Archive push failed with exit code $LASTEXITCODE" }
