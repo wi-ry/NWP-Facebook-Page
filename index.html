@@ -20,14 +20,13 @@
     .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
     .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
     .intro p{color:var(--muted);margin:0;font-size:.94rem}
-    .archive-tabs{display:none}
-    .archives{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}
-    .archive-column{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px}
-    .archive-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-    .archive-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.55rem;margin:0}
-    .archive-description{color:var(--muted);font-size:.82rem;margin:4px 0 12px}
-    .toolbar{display:flex;gap:8px;align-items:center;margin:12px 0}
-    .date-filters{display:flex;gap:8px;margin:0 0 12px}
+    .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .source-filter{display:flex;flex-wrap:wrap;gap:9px 18px;border:0;padding:0;margin:0 0 14px}
+    .source-filter legend{font-weight:700;margin:0 0 9px;padding:0}
+    .source-filter label{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;cursor:pointer}
+    .source-filter input{width:16px;height:16px;accent-color:var(--accent)}
+    .toolbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+    .date-filters{display:flex;gap:8px;margin:0}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .search{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff}
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
@@ -37,7 +36,8 @@
     .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
     .pagination-button:disabled{opacity:.5;cursor:not-allowed}
     .pagination-label{font-size:.82rem;color:var(--muted);text-align:center}
-    .result-count{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+    .result-count{color:var(--muted);font-size:.85rem;margin:12px 0 0}
+    .archives{max-width:900px;margin:0 auto}
     .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
     .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
     .post-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
@@ -61,7 +61,7 @@
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
     @media(max-width:1380px){.archives{grid-template-columns:1fr}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:0 0 12px;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--line)}.archive-tab{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;border:1px solid #d0d5dd;border-radius:8px;padding:7px;background:#fff;color:var(--ink);font-weight:650;cursor:pointer}.archive-tab img{display:block;width:40px;height:40px;max-width:100%;border-radius:50%;object-fit:cover}.archive-tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}.archive-tab:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}.archive-column[hidden]{display:none}.archive-column{scroll-margin-top:70px}.toolbar{align-items:stretch;flex-direction:column}.feed{grid-template-columns:1fr}.post{padding:15px}.archive-column{padding:12px}footer{padding:0 14px 24px}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch;flex-direction:column}.date-filters{flex-direction:row}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -80,186 +80,39 @@
         <p>This site indexes links and displays Facebook's own embedded posts as you browse. It is not affiliated with or endorsed by the Page, profile, or Meta.</p>
       </div>
     </section>
-    <nav class="archive-tabs" aria-label="Choose archive">
-      <button class="archive-tab" type="button" data-archive-tab="nwp" aria-label="NWP" title="NWP" aria-controls="nwp-archive" aria-pressed="true"><img src="./assets/nwp-avatar.jpg" alt=""></button>
-      <button class="archive-tab" type="button" data-archive-tab="profile" aria-label="Mayor of New Westminster" title="Mayor of New Westminster" aria-controls="profile-archive" aria-pressed="false"><img src="./assets/mayor-avatar.jpg" alt=""></button>
-      <button class="archive-tab" type="button" data-archive-tab="city" aria-label="City of New Westminster" title="City of New Westminster" aria-controls="city-archive" aria-pressed="false"><img src="./assets/city-of-new-westminster-avatar.jpg" alt=""></button>
-      <button class="archive-tab" type="button" data-archive-tab="community" aria-label="Community First" title="Community First" aria-controls="community-archive" aria-pressed="false"><img src="https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534" alt=""></button>
-    </nav>
-    <div class="notice">Facebook embeds load automatically as cards enter the viewport. Facebook controls the embedded content and may change or remove it. The permalink remains available independently.</div>
+    <section class="archive-controls" aria-label="Filter archived posts">
+      <fieldset class="source-filter">
+        <legend>Show posts from</legend>
+        <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
+        <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
+        <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
+        <label><input type="checkbox" name="source" value="community" checked> Community First</label>
+      </fieldset>
+      <div class="toolbar">
+        <label class="sr-only" for="search">Search posts from selected sources</label>
+        <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
+        <label class="sr-only" for="sort">Sort posts</label>
+        <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+      </div>
+      <div class="date-filters">
+        <label class="sr-only" for="year-filter">Filter posts by year</label>
+        <select class="date-filter" id="year-filter"><option value="">All years</option></select>
+        <label class="sr-only" for="month-filter">Filter posts by month</label>
+        <select class="date-filter" id="month-filter">
+          <option value="">All months</option><option value="01">January</option><option value="02">February</option>
+          <option value="03">March</option><option value="04">April</option><option value="05">May</option>
+          <option value="06">June</option><option value="07">July</option><option value="08">August</option>
+          <option value="09">September</option><option value="10">October</option><option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </div>
+      <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
+    </section>
     <div class="archives">
-      <section class="archive-column" id="nwp-archive" data-archive="nwp" aria-labelledby="nwp-heading">
-        <div class="archive-heading">
-          <h2 id="nwp-heading">NWP</h2>
-          <span class="result-count" id="nwp-result-count" aria-live="polite">Loading…</span>
-        </div>
-        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/nwprogress" target="_blank" rel="noopener noreferrer">the NWP Facebook Page</a>.</p>
-        <div class="toolbar">
-          <label class="sr-only" for="nwp-search">Search NWP posts</label>
-          <input class="search" id="nwp-search" type="search" placeholder="Search NWP posts…" autocomplete="off">
-          <label class="sr-only" for="nwp-sort">Sort NWP posts</label>
-          <select class="sort" id="nwp-sort">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-          </select>
-        </div>
-        <div class="date-filters">
-          <label class="sr-only" for="nwp-year">Filter NWP posts by year</label>
-          <select class="date-filter year-filter" id="nwp-year">
-            <option value="">All years</option>
-          </select>
-          <label class="sr-only" for="nwp-month">Filter NWP posts by month</label>
-          <select class="date-filter month-filter" id="nwp-month">
-            <option value="">All months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
-        </div>
-        <nav class="pagination" aria-label="NWP post pagination" hidden></nav>
-        <section class="feed" id="nwp-feed" aria-label="NWP archived posts">
-          <div class="state">Loading the NWP archive…</div>
-        </section>
-        <nav class="pagination" aria-label="NWP post pagination" hidden></nav>
+      <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
+        <div class="state">Loading the post archives…</div>
       </section>
-      <section class="archive-column" id="profile-archive" data-archive="profile" aria-labelledby="mayor-heading">
-        <div class="archive-heading">
-          <h2 id="mayor-heading">Mayor of New Westminster</h2>
-          <span class="result-count" id="profile-result-count" aria-live="polite">Loading…</span>
-        </div>
-        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/profile.php?id=61597455809774" target="_blank" rel="noopener noreferrer">the Mayor of New Westminster's Facebook profile</a>.</p>
-        <div class="toolbar">
-          <label class="sr-only" for="profile-search">Search Mayor of New Westminster posts</label>
-          <input class="search" id="profile-search" type="search" placeholder="Search Mayor of New Westminster posts…" autocomplete="off">
-          <label class="sr-only" for="profile-sort">Sort Mayor of New Westminster posts</label>
-          <select class="sort" id="profile-sort">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-          </select>
-        </div>
-        <div class="date-filters">
-          <label class="sr-only" for="profile-year">Filter Mayor of New Westminster posts by year</label>
-          <select class="date-filter year-filter" id="profile-year">
-            <option value="">All years</option>
-          </select>
-          <label class="sr-only" for="profile-month">Filter Mayor of New Westminster posts by month</label>
-          <select class="date-filter month-filter" id="profile-month">
-            <option value="">All months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
-        </div>
-        <nav class="pagination" aria-label="Mayor of New Westminster post pagination" hidden></nav>
-        <section class="feed" id="profile-feed" aria-label="Mayor of New Westminster archived posts">
-          <div class="state">Loading the Mayor of New Westminster archive…</div>
-        </section>
-        <nav class="pagination" aria-label="Mayor of New Westminster post pagination" hidden></nav>
-      </section>
-      <section class="archive-column" id="city-archive" data-archive="city" aria-labelledby="city-heading">
-        <div class="archive-heading">
-          <h2 id="city-heading">City of New Westminster</h2>
-          <span class="result-count" id="city-result-count" aria-live="polite">Loading…</span>
-        </div>
-        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/newwestminster" target="_blank" rel="noopener noreferrer">the City of New Westminster Facebook Page</a>.</p>
-        <div class="toolbar">
-          <label class="sr-only" for="city-search">Search City of New Westminster posts</label>
-          <input class="search" id="city-search" type="search" placeholder="Search City of New Westminster posts…" autocomplete="off">
-          <label class="sr-only" for="city-sort">Sort City of New Westminster posts</label>
-          <select class="sort" id="city-sort">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-          </select>
-        </div>
-        <div class="date-filters">
-          <label class="sr-only" for="city-year">Filter City of New Westminster posts by year</label>
-          <select class="date-filter year-filter" id="city-year">
-            <option value="">All years</option>
-          </select>
-          <label class="sr-only" for="city-month">Filter City of New Westminster posts by month</label>
-          <select class="date-filter month-filter" id="city-month">
-            <option value="">All months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
-        </div>
-        <nav class="pagination" aria-label="City of New Westminster post pagination" hidden></nav>
-        <section class="feed" id="city-feed" aria-label="City of New Westminster archived posts">
-          <div class="state">Loading the City of New Westminster archive…</div>
-        </section>
-        <nav class="pagination" aria-label="City of New Westminster post pagination" hidden></nav>
-      </section>
-      <section class="archive-column" id="community-archive" data-archive="community" aria-labelledby="community-heading">
-        <div class="archive-heading">
-          <h2 id="community-heading">Community First</h2>
-          <span class="result-count" id="community-result-count" aria-live="polite">Loading…</span>
-        </div>
-        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/CommunityFirstNW" target="_blank" rel="noopener noreferrer">the Community First Facebook Page</a>.</p>
-        <div class="toolbar">
-          <label class="sr-only" for="community-search">Search Community First posts</label>
-          <input class="search" id="community-search" type="search" placeholder="Search Community First posts…" autocomplete="off">
-          <label class="sr-only" for="community-sort">Sort Community First posts</label>
-          <select class="sort" id="community-sort">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-          </select>
-        </div>
-        <div class="date-filters">
-          <label class="sr-only" for="community-year">Filter Community First posts by year</label>
-          <select class="date-filter year-filter" id="community-year">
-            <option value="">All years</option>
-          </select>
-          <label class="sr-only" for="community-month">Filter Community First posts by month</label>
-          <select class="date-filter month-filter" id="community-month">
-            <option value="">All months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
-        </div>
-        <nav class="pagination" aria-label="Community First post pagination" hidden></nav>
-        <section class="feed" id="community-feed" aria-label="Community First archived posts">
-          <div class="state">Loading the Community First archive…</div>
-        </section>
-        <nav class="pagination" aria-label="Community First post pagination" hidden></nav>
-      </section>
+      <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
     </div>
   </main>
   <footer>
@@ -296,15 +149,14 @@
     }
   };
   const PAGE_SIZE = 10;
-  const mobileArchiveQuery = window.matchMedia("(max-width:720px)");
   const state = {
-    activeArchive: "nwp",
     archives: {
-      nwp: { posts: [], error: null, loading: true, page: 1 },
-      profile: { posts: [], error: null, loading: true, page: 1 },
-      city: { posts: [], error: null, loading: true, page: 1 },
-      community: { posts: [], error: null, loading: true, page: 1 }
+      nwp: { posts: [], error: null, loading: true },
+      profile: { posts: [], error: null, loading: true },
+      city: { posts: [], error: null, loading: true },
+      community: { posts: [], error: null, loading: true }
     },
+    page: 1,
     sdkPromise: null,
     embedObserver: null
   };
@@ -534,17 +386,16 @@
     return article;
   }
 
-  function populateYearFilter(archiveKey) {
-    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
-    const yearFilter = column.querySelector(".year-filter");
-    const selectedYear = yearFilter.value;
-    const years = [...new Set(
-      state.archives[archiveKey].posts
-        .map(publicationPeriod)
-        .filter(Boolean)
-        .map(period => period.year)
-    )].sort((left, right) => Number(right) - Number(left));
+  function selectedArchiveKeys() {
+    return [...document.querySelectorAll('input[name="source"]:checked')].map(input => input.value);
+  }
 
+  function updateYearOptions() {
+    const yearFilter = document.getElementById("year-filter");
+    const selectedYear = yearFilter.value;
+    const years = [...new Set(selectedArchiveKeys().flatMap(key =>
+      state.archives[key].posts.map(publicationPeriod).filter(Boolean).map(period => period.year)
+    ))].sort((left, right) => Number(right) - Number(left));
     const allYears = makeElement("option", "", "All years");
     allYears.value = "";
     yearFilter.replaceChildren(allYears);
@@ -556,115 +407,98 @@
     yearFilter.value = years.includes(selectedYear) ? selectedYear : "";
   }
 
-  function hidePagination(column) {
-    column.querySelectorAll(".pagination").forEach(nav => {
-      nav.hidden = true;
-      nav.replaceChildren();
-    });
-  }
-
-  function changePage(archiveKey, page, action) {
-    state.archives[archiveKey].page = page;
-    render(archiveKey);
-    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
-    const target = column.querySelector(
-      '.pagination-button[data-action="' + action + '"]:not(:disabled)'
-    ) || column.querySelector(".pagination-button:not(:disabled)");
-    target?.focus();
-  }
-
-  function renderPagination(nav, archiveKey, page, pageCount, total) {
+  function renderPagination(nav, page, pageCount, total) {
     nav.replaceChildren();
     nav.hidden = pageCount <= 1;
     if (nav.hidden) return;
-
     const firstPost = (page - 1) * PAGE_SIZE + 1;
     const lastPost = Math.min(page * PAGE_SIZE, total);
     const previous = makeElement("button", "pagination-button", "Previous");
     previous.type = "button";
-    previous.dataset.action = "previous";
     previous.disabled = page === 1;
-    previous.addEventListener("click", () =>
-      changePage(archiveKey, page - 1, "previous")
-    );
-    const label = makeElement(
-      "span",
-      "pagination-label",
-      "Page " + page + " of " + pageCount + " · " + firstPost + "–" + lastPost + " of " + total
-    );
+    previous.addEventListener("click", () => {
+      state.page = Math.max(1, state.page - 1);
+      renderCombined();
+    });
+    const label = makeElement("span", "pagination-label",
+      "Page " + page + " of " + pageCount + " · " + firstPost + "–" + lastPost + " of " + total);
     const next = makeElement("button", "pagination-button", "Next");
     next.type = "button";
-    next.dataset.action = "next";
     next.disabled = page === pageCount;
-    next.addEventListener("click", () =>
-      changePage(archiveKey, page + 1, "next")
-    );
+    next.addEventListener("click", () => {
+      state.page = Math.min(pageCount, state.page + 1);
+      renderCombined();
+    });
     nav.append(previous, label, next);
   }
 
-  function render(archiveKey) {
-    const archive = state.archives[archiveKey];
-    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
-    const feed = column.querySelector(".feed");
-    const search = column.querySelector(".search");
-    const sort = column.querySelector(".sort");
-    const yearFilter = column.querySelector(".year-filter");
-    const monthFilter = column.querySelector(".month-filter");
-    const resultCount = column.querySelector(".result-count");
-    const query = search.value.trim().toLocaleLowerCase();
-    const direction = sort.value === "oldest" ? 1 : -1;
-    const selectedYear = yearFilter.value;
-    const selectedMonth = monthFilter.value;
-    const filtered = archive.posts
-      .filter(post => !query || (post.description || "").toLocaleLowerCase().includes(query) || post.url.toLocaleLowerCase().includes(query))
-      .filter(post => {
+  function renderCombined() {
+    const feed = document.getElementById("feed");
+    const resultCount = document.getElementById("result-count");
+    const pagination = document.getElementById("pagination");
+    const selectedKeys = selectedArchiveKeys();
+    const query = document.getElementById("search").value.trim().toLocaleLowerCase();
+    const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
+    const selectedYear = document.getElementById("year-filter").value;
+    const selectedMonth = document.getElementById("month-filter").value;
+    const pending = selectedKeys.filter(key => state.archives[key].loading);
+    const errors = selectedKeys.filter(key => state.archives[key].error);
+    const filtered = selectedKeys.flatMap(archiveKey =>
+      state.archives[archiveKey].posts.map(post => ({ post, archiveKey }))
+    )
+      .filter(({ post }) => !query ||
+        (post.description || "").toLocaleLowerCase().includes(query) ||
+        post.url.toLocaleLowerCase().includes(query))
+      .filter(({ post }) => {
         const period = publicationPeriod(post);
         return (!selectedYear || period?.year === selectedYear) &&
           (!selectedMonth || period?.month === selectedMonth);
       })
-      .sort((left, right) => direction * (timestamp(left) - timestamp(right)));
+      .sort((left, right) => direction * (timestamp(left.post) - timestamp(right.post)));
 
     feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
     feed.replaceChildren();
-    if (archive.error) {
-      hidePagination(column);
-      resultCount.textContent = "Archive unavailable";
-      feed.append(makeElement("div", "state", archive.error + " Check that the corresponding JSONL archive is committed to the deployed site."));
+    if (!selectedKeys.length) {
+      resultCount.textContent = "No sources selected";
+      feed.append(makeElement("div", "state", "Select at least one source to see archived posts."));
+      pagination.hidden = true;
+      pagination.replaceChildren();
       return;
     }
-    if (archive.loading) {
-      hidePagination(column);
-      resultCount.textContent = "Loading…";
-      feed.append(makeElement("div", "state", "Loading the post archive…"));
-      return;
+    if (pending.length) {
+      feed.append(makeElement("div", "state", "Loading " + pending.map(key => ARCHIVES[key].label).join(", ") + "…"));
     }
-    resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts");
+    errors.forEach(key => feed.append(makeElement("div", "state",
+      ARCHIVES[key].label + " archive unavailable: " + state.archives[key].error)));
+    resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts") +
+      (pending.length ? " · " + pending.length + " source(s) still loading" : "");
     if (!filtered.length) {
-      hidePagination(column);
-      feed.append(makeElement("div", "state", archive.posts.length ? "No posts match your filters." : "The archive does not contain any posts yet."));
+      pagination.hidden = true;
+      pagination.replaceChildren();
+      if (!pending.length && !errors.length) {
+        const anyPosts = selectedKeys.some(key => state.archives[key].posts.length);
+        feed.append(makeElement("div", "state", anyPosts
+          ? "No posts match your filters."
+          : "The selected archives do not contain any posts yet."));
+      }
       return;
     }
     const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
-    archive.page = Math.min(archive.page, pageCount);
-    const startIndex = (archive.page - 1) * PAGE_SIZE;
-    column.querySelectorAll(".pagination").forEach(nav =>
-      renderPagination(nav, archiveKey, archive.page, pageCount, filtered.length)
-    );
-    filtered
-      .slice(startIndex, startIndex + PAGE_SIZE)
-      .forEach((post, index) => feed.append(createPostCard(post, startIndex + index, archiveKey)));
+    state.page = Math.min(state.page, pageCount);
+    const startIndex = (state.page - 1) * PAGE_SIZE;
+    renderPagination(pagination, state.page, pageCount, filtered.length);
+    filtered.slice(startIndex, startIndex + PAGE_SIZE).forEach(({ post, archiveKey }, index) =>
+      feed.append(createPostCard(post, startIndex + index, archiveKey)));
   }
 
   async function loadArchive(archiveKey) {
     const archive = state.archives[archiveKey];
     try {
-      const postsResponse = await fetch(ARCHIVES[archiveKey].postsUrl, {
+      const response = await fetch(ARCHIVES[archiveKey].postsUrl, {
         headers: { Accept: "application/x-ndjson, text/plain" }
       });
-      if (!postsResponse.ok) throw new Error("Could not load the " + ARCHIVES[archiveKey].label + " archive (HTTP " + postsResponse.status + ").");
-      const postsText = await postsResponse.text();
-      const posts = parseJsonLines(postsText, ARCHIVES[archiveKey].label + " archive");
-
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const posts = parseJsonLines(await response.text(), ARCHIVES[archiveKey].label + " archive");
       archive.posts = posts.filter(post =>
         typeof post.url === "string" && validFacebookUrl(post.url) &&
         (post.description === null || typeof post.description === "string") &&
@@ -672,64 +506,32 @@
         (post.publishedAt === undefined || post.publishedAt === null || typeof post.publishedAt === "string") &&
         validComments(post.comments)
       );
-      populateYearFilter(archiveKey);
     } catch (error) {
       archive.error = error.message;
     } finally {
       archive.loading = false;
     }
-    render(archiveKey);
+    updateYearOptions();
+    renderCombined();
   }
 
-  function updateArchiveVisibility() {
-    const mobile = mobileArchiveQuery.matches;
-    document.querySelectorAll(".archive-tab").forEach(tab => {
-      const selected = tab.dataset.archiveTab === state.activeArchive;
-      tab.setAttribute("aria-pressed", String(selected));
-      const panel = document.getElementById(tab.getAttribute("aria-controls"));
-      panel.hidden = mobile && !selected;
-    });
-  }
-
-  function activateArchive(archiveKey) {
-    if (state.activeArchive === archiveKey) return;
-    state.activeArchive = archiveKey;
-    updateArchiveVisibility();
-    if (mobileArchiveQuery.matches) {
-      document.getElementById(archiveKey + "-archive").scrollIntoView({ block: "start" });
-    }
-  }
-
-  const archiveTabs = [...document.querySelectorAll(".archive-tab")];
-  archiveTabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => activateArchive(tab.dataset.archiveTab));
-    tab.addEventListener("keydown", event => {
-      let nextIndex;
-      if (event.key === "ArrowRight") nextIndex = (index + 1) % archiveTabs.length;
-      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + archiveTabs.length) % archiveTabs.length;
-      else if (event.key === "Home") nextIndex = 0;
-      else if (event.key === "End") nextIndex = archiveTabs.length - 1;
-      else return;
-      event.preventDefault();
-      archiveTabs[nextIndex].focus();
-      activateArchive(archiveTabs[nextIndex].dataset.archiveTab);
-    });
-  });
-  mobileArchiveQuery.addEventListener("change", updateArchiveVisibility);
-  updateArchiveVisibility();
-
-  Object.keys(ARCHIVES).forEach(archiveKey => {
-    const column = document.querySelector('[data-archive="' + archiveKey + '"]');
-    const resetAndRender = () => {
-      state.archives[archiveKey].page = 1;
-      render(archiveKey);
-    };
-    column.querySelector(".search").addEventListener("input", resetAndRender);
-    column.querySelector(".sort").addEventListener("change", resetAndRender);
-    column.querySelector(".year-filter").addEventListener("change", resetAndRender);
-    column.querySelector(".month-filter").addEventListener("change", resetAndRender);
-    render(archiveKey);
-  });
+  const resetAndRender = () => {
+    state.page = 1;
+    renderCombined();
+  };
+  document.querySelectorAll('input[name="source"]').forEach(input =>
+    input.addEventListener("change", () => {
+      state.page = 1;
+      updateYearOptions();
+      renderCombined();
+    })
+  );
+  document.getElementById("search").addEventListener("input", resetAndRender);
+  document.getElementById("sort").addEventListener("change", resetAndRender);
+  document.getElementById("year-filter").addEventListener("change", resetAndRender);
+  document.getElementById("month-filter").addEventListener("change", resetAndRender);
+  updateYearOptions();
+  renderCombined();
   Promise.all(Object.keys(ARCHIVES).map(loadArchive));
 })();
 </script>
