@@ -16,6 +16,11 @@ GROUPS = [
         "name": "City of New Westminster",
         "type": "page",
     },
+    {
+        "slug": "CommunityFirstNW",
+        "name": "Community First",
+        "type": "page",
+    },
 ]
 
 
@@ -53,7 +58,7 @@ def main() -> None:
             yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
             encoding="utf-8",
         )
-        print(f"Ensured the Mayor and City of New Westminster feeds in {CONFIG_PATH}.")
+        print(f"Ensured the Mayor, City of New Westminster, and Community First feeds in {CONFIG_PATH}.")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ DB_PATH = COLLECTOR_DIR / "archive" / "fbtool.db"
 
 PROFILE_ID = "61597455809774"
 CITY_SLUG = "newwestminster"
+COMMUNITY_SLUG = "CommunityFirstNW"
 
 def is_nwp_post(url: str) -> bool:
     path = urlsplit(url).path.lower()
@@ -17,6 +18,11 @@ def is_nwp_post(url: str) -> bool:
 
 def is_city_post(url: str) -> bool:
     return urlsplit(url).path.lower().startswith("/newwestminster/posts/")
+
+
+def is_community_post(url: str) -> bool:
+    path = urlsplit(url).path.lower()
+    return path.startswith("/communityfirstnw/posts/") or path.startswith("/reel/")
 
 
 def is_mayor_post(url: str) -> bool:
@@ -42,6 +48,10 @@ ARCHIVES = {
     CITY_SLUG: {
         "path": COLLECTOR_DIR / "archive" / "profile-newwestminster.jsonl",
         "accept": is_city_post,
+    },
+    COMMUNITY_SLUG: {
+        "path": COLLECTOR_DIR / "archive" / "profile-communityfirstnw.jsonl",
+        "accept": is_community_post,
     },
 }
 
