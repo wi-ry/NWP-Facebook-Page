@@ -287,6 +287,12 @@
       postsUrl: "./collector/archive/profile-newwestminster.jsonl",
       pageName: "City of New Westminster",
       avatar: "./assets/city-of-new-westminster-avatar.jpg"
+    },
+    community: {
+      label: "Community First",
+      postsUrl: "./collector/archive/profile-communityfirstnw.jsonl",
+      pageName: "Community First",
+      avatar: "https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534"
     }
   };
   const PAGE_SIZE = 10;
@@ -296,7 +302,8 @@
     archives: {
       nwp: { posts: [], error: null, loading: true, page: 1 },
       profile: { posts: [], error: null, loading: true, page: 1 },
-      city: { posts: [], error: null, loading: true, page: 1 }
+      city: { posts: [], error: null, loading: true, page: 1 },
+      community: { posts: [], error: null, loading: true, page: 1 }
     },
     sdkPromise: null,
     embedObserver: null
