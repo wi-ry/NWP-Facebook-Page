@@ -47,6 +47,7 @@
     .avatar{width:42px;height:42px;border:2px solid #0866FF;border-radius:50%;object-fit:cover;background:#eaf1fc;flex:none}
     .author{font-weight:700;font-size:.94rem}.date{font-size:.78rem;color:var(--muted)}
     .description{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;font-size:.94rem}
+    .search-highlight{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}
     .comments{border-top:1px solid var(--line);margin:14px 0;padding-top:12px}
     .comments-title{font-size:.92rem;margin:0 0 8px}
     .comment-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -247,6 +248,26 @@
     return element;
   }
 
+  function appendSearchHighlights(element, value, query) {
+    const text = String(value ?? "");
+    if (!query) {
+      element.textContent = text;
+      return;
+    }
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\  function loadFacebookSdk() {");
+    const expression = new RegExp(escaped, "giu");
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+    for (const match of text.matchAll(expression)) {
+      if (match.index > cursor) fragment.append(document.createTextNode(text.slice(cursor, match.index)));
+      const highlight = makeElement("mark", "search-highlight", match[0]);
+      fragment.append(highlight);
+      cursor = match.index + match[0].length;
+    }
+    if (cursor < text.length) fragment.append(document.createTextNode(text.slice(cursor)));
+    element.replaceChildren(fragment);
+  }
+
   function loadFacebookSdk() {
     if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
     if (state.sdkPromise) return state.sdkPromise;
@@ -341,14 +362,19 @@
       head.append(avatar);
     }
     const authorBlock = makeElement("div");
-    authorBlock.append(
-      makeElement("div", "author", archive.pageName),
-      makeElement("div", "date", formatDate(post))
-    );
+    const authorName = makeElement("div", "author");
+    appendSearchHighlights(authorName, archive.pageName, document.getElementById("search").value.trim());
+    const publishedDate = makeElement("div", "date");
+    appendSearchHighlights(publishedDate, formatDate(post), document.getElementById("search").value.trim());
+    authorBlock.append(authorName, publishedDate);
     head.append(authorBlock);
     article.append(head);
 
-    if (post.description) article.append(makeElement("p", "description", post.description));
+    if (post.description) {
+      const description = makeElement("p", "description");
+      appendSearchHighlights(description, post.description, document.getElementById("search").value.trim());
+      article.append(description);
+    }
     if (post.comments?.length) {
       const section = makeElement("section", "comments");
       section.append(makeElement("h3", "comments-title", "Comments"));
@@ -356,9 +382,13 @@
       post.comments.forEach(comment => {
         const item = makeElement("li", "comment");
         if (comment.author) {
-          item.append(makeElement("span", "comment-author", comment.author), document.createTextNode(": "));
+          const commentAuthor = makeElement("span", "comment-author");
+          appendSearchHighlights(commentAuthor, comment.author, document.getElementById("search").value.trim());
+          item.append(commentAuthor, document.createTextNode(": "));
         }
-        item.append(makeElement("span", "comment-text", comment.text));
+        const commentText = makeElement("span", "comment-text");
+        appendSearchHighlights(commentText, comment.text, document.getElementById("search").value.trim());
+        item.append(commentText);
         list.append(item);
       });
       section.append(list);
