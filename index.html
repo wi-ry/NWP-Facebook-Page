@@ -92,6 +92,11 @@
         <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
         <label><input type="checkbox" name="source" value="community" checked> Community First</label>
       </fieldset>
+      <fieldset class="source-filter type-filter">
+        <legend>Content type</legend>
+        <label><input type="checkbox" name="content-type" value="post" checked> Posts</label>
+        <label><input type="checkbox" name="content-type" value="reel" checked> Reels</label>
+      </fieldset>
       <div class="toolbar">
         <label class="sr-only" for="search">Search posts from selected sources</label>
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
@@ -442,11 +447,17 @@
     const requestedSources = params.getAll("source").flatMap(value => value.split(","));
     if (requestedSources.length) {
       const selected = new Set(requestedSources.filter(key => validKeys.has(key)));
-      document.querySelectorAll('input[name="source"]').forEach(input => {
+      document.querySelectorAll('input[name="content-type"]').forEach(input => input.addEventListener("change", resetAndRender));
+  document.querySelectorAll('input[name="source"]').forEach(input => {
         input.checked = selected.has(input.value);
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    const requestedTypes = params.getAll("type").flatMap(value => value.split(","));
+    if (requestedTypes.length) {
+      const selectedTypes = new Set(requestedTypes.filter(type => ["post", "reel"].includes(type)));
+      document.querySelectorAll('input[name="content-type"]').forEach(input => { input.checked = selectedTypes.has(input.value); });
+    }
     if (/^\\d{4}-\\d{2}-\\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
     if (/^\\d{4}-\\d{2}-\\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
     state.targetPostUrl = params.get("post") || null;
@@ -466,6 +477,7 @@
   function syncFiltersToUrl() {
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
+    [...document.querySelectorAll('input[name="content-type"]:checked')].forEach(input => params.append("type", input.value));
     const query = document.getElementById("search").value.trim();
     const sort = document.getElementById("sort").value;
     const year = document.getElementById("year-filter").value;
@@ -544,11 +556,13 @@
     const selectedMonth = document.getElementById("month-filter").value;
     const startDate = document.getElementById("start-date").value;
     const endDate = document.getElementById("end-date").value;
+    const selectedTypes = [...document.querySelectorAll('input[name="content-type"]:checked')].map(input => input.value);
     const pending = selectedKeys.filter(key => state.archives[key].loading);
     const errors = selectedKeys.filter(key => state.archives[key].error);
     const filtered = selectedKeys.flatMap(archiveKey =>
       state.archives[archiveKey].posts.map(post => ({ post, archiveKey }))
     )
+      .filter(({ post }) => selectedTypes.includes(isReel(post.url) ? "reel" : "post"))
       .filter(({ post }) => !query ||
         (post.description || "").toLocaleLowerCase().includes(query) ||
         post.url.toLocaleLowerCase().includes(query))
