@@ -161,6 +161,7 @@
       community: { posts: [], error: null, loading: true }
     },
     page: 1,
+    targetPostUrl: null,
     sdkPromise: null,
     embedObserver: null
   };
@@ -352,6 +353,7 @@
   function createPostCard(post, index, archiveKey) {
     const archive = ARCHIVES[archiveKey];
     const article = makeElement("article", "post");
+    article.id = "post-" + encodeURIComponent(post.url);
     const head = makeElement("div", "post-head");
     if (archive.avatar) {
       const avatar = makeElement("img", "avatar");
@@ -414,7 +416,11 @@
     const addedText = added && !Number.isNaN(added.getTime())
       ? "Added " + new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(added)
       : "Archive record " + (index + 1);
-    footer.append(link, makeElement("span", "source-note", addedText));
+    const permalink = makeElement("a", "", "Archive permalink");
+    const permalinkParams = new URLSearchParams({ source: archiveKey, post: post.url });
+    permalink.href = window.location.pathname + "?" + permalinkParams.toString() + "#post-" + encodeURIComponent(post.url);
+    permalink.title = "Link directly to this archived post";
+    footer.append(link, permalink, makeElement("span", "source-note", addedText));
     article.append(footer);
     return article;
   }
@@ -430,6 +436,7 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    state.targetPostUrl = params.get("post") || null;
     if (["newest", "oldest"].includes(params.get("sort"))) {
       document.getElementById("sort").value = params.get("sort");
     }
@@ -455,6 +462,7 @@
     if (year) params.set("year", year);
     if (month) params.set("month", month);
     if (state.page > 1) params.set("page", String(state.page));
+    if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
     window.history.replaceState(null, "", nextUrl);
@@ -609,10 +617,34 @@
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
   document.getElementById("month-filter").addEventListener("change", resetAndRender);
   restoreFiltersFromUrl();
+  function navigateToTargetPost() {
+    if (!state.targetPostUrl) return;
+    const match = Object.keys(ARCHIVES).find(key =>
+      state.archives[key].posts.some(post => post.url === state.targetPostUrl)
+    );
+    if (!match) return;
+    document.querySelectorAll('input[name="source"]').forEach(input => {
+      input.checked = input.value === match;
+    });
+    document.getElementById("search").value = "";
+    document.getElementById("year-filter").value = "";
+    document.getElementById("month-filter").value = "";
+    const ordered = state.archives[match].posts.slice().sort((a, b) => timestamp(b) - timestamp(a));
+    const index = ordered.findIndex(post => post.url === state.targetPostUrl);
+    if (index < 0) return;
+    state.page = Math.floor(index / PAGE_SIZE) + 1;
+    updateYearOptions();
+    syncFiltersToUrl();
+    renderCombined();
+    window.setTimeout(() => {
+      document.getElementById("post-" + encodeURIComponent(state.targetPostUrl))?.scrollIntoView({ block: "start" });
+    }, 0);
+  }
+
   updateYearOptions();
   syncFiltersToUrl();
   renderCombined();
-  Promise.all(Object.keys(ARCHIVES).map(loadArchive));
+  Promise.all(Object.keys(ARCHIVES).map(loadArchive)).then(navigateToTargetPost);
 })();
 </script>
 </body>
