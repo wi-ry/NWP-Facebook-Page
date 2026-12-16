@@ -419,6 +419,47 @@
     return article;
   }
 
+  function restoreFiltersFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const validKeys = new Set(Object.keys(ARCHIVES));
+    const requestedSources = params.getAll("source").flatMap(value => value.split(","));
+    if (requestedSources.length) {
+      const selected = new Set(requestedSources.filter(key => validKeys.has(key)));
+      document.querySelectorAll('input[name="source"]').forEach(input => {
+        input.checked = selected.has(input.value);
+      });
+    }
+    if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (["newest", "oldest"].includes(params.get("sort"))) {
+      document.getElementById("sort").value = params.get("sort");
+    }
+    if (/^\\d{4}$/.test(params.get("year") || "")) {
+      document.getElementById("year-filter").value = params.get("year");
+    }
+    if (/^(0[1-9]|1[0-2])$/.test(params.get("month") || "")) {
+      document.getElementById("month-filter").value = params.get("month");
+    }
+    const page = Number(params.get("page"));
+    if (Number.isSafeInteger(page) && page > 0) state.page = page;
+  }
+
+  function syncFiltersToUrl() {
+    const params = new URLSearchParams();
+    selectedArchiveKeys().forEach(key => params.append("source", key));
+    const query = document.getElementById("search").value.trim();
+    const sort = document.getElementById("sort").value;
+    const year = document.getElementById("year-filter").value;
+    const month = document.getElementById("month-filter").value;
+    if (query) params.set("q", query);
+    if (sort !== "newest") params.set("sort", sort);
+    if (year) params.set("year", year);
+    if (month) params.set("month", month);
+    if (state.page > 1) params.set("page", String(state.page));
+    const queryString = params.toString();
+    const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
   function selectedArchiveKeys() {
     return [...document.querySelectorAll('input[name="source"]:checked')].map(input => input.value);
   }
@@ -451,6 +492,7 @@
     previous.disabled = page === 1;
     previous.addEventListener("click", () => {
       state.page = Math.max(1, state.page - 1);
+      syncFiltersToUrl();
       renderCombined();
     });
     const label = makeElement("span", "pagination-label",
@@ -460,6 +502,7 @@
     next.disabled = page === pageCount;
     next.addEventListener("click", () => {
       state.page = Math.min(pageCount, state.page + 1);
+      syncFiltersToUrl();
       renderCombined();
     });
     nav.append(previous, label, next);
@@ -550,12 +593,14 @@
 
   const resetAndRender = () => {
     state.page = 1;
+    syncFiltersToUrl();
     renderCombined();
   };
   document.querySelectorAll('input[name="source"]').forEach(input =>
     input.addEventListener("change", () => {
       state.page = 1;
       updateYearOptions();
+      syncFiltersToUrl();
       renderCombined();
     })
   );
@@ -563,7 +608,9 @@
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
   document.getElementById("month-filter").addEventListener("change", resetAndRender);
+  restoreFiltersFromUrl();
   updateYearOptions();
+  syncFiltersToUrl();
   renderCombined();
   Promise.all(Object.keys(ARCHIVES).map(loadArchive));
 })();
