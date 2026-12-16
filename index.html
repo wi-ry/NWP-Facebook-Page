@@ -254,7 +254,7 @@
       element.textContent = text;
       return;
     }
-    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\  function loadFacebookSdk() {");
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const expression = new RegExp(escaped, "giu");
     const fragment = document.createDocumentFragment();
     let cursor = 0;
