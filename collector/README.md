@@ -33,7 +33,7 @@ From Git Bash or another Bash shell, run:
 bash update.sh
 ```
 
-The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster`, and the Community First Page at `https://www.facebook.com/CommunityFirstNW` into separate archives. It ensures the Mayor, City, and Community First feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
+The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster` and the Community First Page at `https://www.facebook.com/CommunityFirstNW` into separate archives. It ensures the Mayor, City, and Community First feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
 
 ```bash
 bash update.sh --login
