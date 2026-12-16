@@ -21,7 +21,7 @@
     .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
     .intro p{color:var(--muted);margin:0;font-size:.94rem}
     .archive-tabs{display:none}
-    .archives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+    .archives{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}
     .archive-column{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px}
     .archive-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
     .archive-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.55rem;margin:0}
@@ -215,6 +215,49 @@
           <div class="state">Loading the City of New Westminster archive…</div>
         </section>
         <nav class="pagination" aria-label="City of New Westminster post pagination" hidden></nav>
+      <section class="archive-column" id="community-archive" data-archive="community" aria-labelledby="community-heading">
+        <div class="archive-heading">
+          <h2 id="community-heading">Community First</h2>
+          <span class="result-count" id="community-result-count" aria-live="polite">Loading…</span>
+        </div>
+        <p class="archive-description">Selected public posts from <a href="https://www.facebook.com/CommunityFirstNW" target="_blank" rel="noopener noreferrer">the Community First Facebook Page</a>.</p>
+        <div class="toolbar">
+          <label class="sr-only" for="community-search">Search Community First posts</label>
+          <input class="search" id="community-search" type="search" placeholder="Search Community First posts…" autocomplete="off">
+          <label class="sr-only" for="community-sort">Sort Community First posts</label>
+          <select class="sort" id="community-sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </div>
+        <div class="date-filters">
+          <label class="sr-only" for="community-year">Filter Community First posts by year</label>
+          <select class="date-filter year-filter" id="community-year">
+            <option value="">All years</option>
+          </select>
+          <label class="sr-only" for="community-month">Filter Community First posts by month</label>
+          <select class="date-filter month-filter" id="community-month">
+            <option value="">All months</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <nav class="pagination" aria-label="Community First post pagination" hidden></nav>
+        <section class="feed" id="community-feed" aria-label="Community First archived posts">
+          <div class="state">Loading the Community First archive…</div>
+        </section>
+        <nav class="pagination" aria-label="Community First post pagination" hidden></nav>
+      </section>
       </section>
     </div>
   </main>

@@ -57,7 +57,8 @@ async function main(): Promise<void> {
       [
         "collector/archive/posts.jsonl",
         "collector/archive/profile-61597455809774.jsonl",
-        "collector/archive/profile-newwestminster.jsonl"
+        "collector/archive/profile-newwestminster.jsonl",
+        "collector/archive/profile-communityfirstnw.jsonl"
       ],
       "chore(archive): collect Facebook Page posts with fbtool"
     );

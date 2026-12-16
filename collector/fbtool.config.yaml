@@ -8,6 +8,9 @@ groups:
   - slug: "newwestminster"
     name: "City of New Westminster"
     type: page
+  - slug: "CommunityFirstNW"
+    name: "Community First"
+    type: page
 
 days_back: 60
 headless: true

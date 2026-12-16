@@ -1,6 +1,6 @@
 # NWP Facebook collector and archive data
 
-A local collector using the [fbtool](https://github.com/mharizanov/fbtool) submodule. fbtool captures Facebook GraphQL feed payloads; the exporter writes the NWP Page, Mayor of New Westminster profile, and City of New Westminster Page posts, descriptions, comments, and exact publication timestamps to separate JSONL archives.
+A local collector using the [fbtool](https://github.com/mharizanov/fbtool) submodule. fbtool captures Facebook GraphQL feed payloads; the exporter writes the NWP Page, Mayor of New Westminster profile, City of New Westminster Page, and Community First Page posts, descriptions, comments, and exact publication timestamps to separate JSONL archives.
 
 Automated collection from Facebook may require prior written permission under Meta's terms. Playwright does not change those requirements. This prototype does not bypass login, CAPTCHA, access controls, or anti-automation measures.
 
@@ -33,7 +33,7 @@ From Git Bash or another Bash shell, run:
 bash update.sh
 ```
 
-The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster` into separate archives. It ensures both the Mayor and City feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
+The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster`, and the Community First Page at `https://www.facebook.com/CommunityFirstNW` into separate archives. It ensures the Mayor, City, and Community First feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
 
 ```bash
 bash update.sh --login
@@ -61,7 +61,7 @@ The login window closes after Facebook sets the saved session cookie. Then scrap
 npm run collect
 ```
 
-This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports NWP records to `archive/posts.jsonl`, Mayor of New Westminster profile records to `archive/profile-61597455809774.jsonl`, and City of New Westminster Page records to `archive/profile-newwestminster.jsonl`. It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
+This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports NWP records to `archive/posts.jsonl`, Mayor of New Westminster profile records to `archive/profile-61597455809774.jsonl`, and City of New Westminster Page records to `archive/profile-newwestminster.jsonl`, and Community First records to `archive/profile-communityfirstnw.jsonl`. It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
 
 
 ## Publishing to GitHub
