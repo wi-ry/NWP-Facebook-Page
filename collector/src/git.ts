@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 const collectorDirectory = fileURLToPath(new URL("../", import.meta.url));
 const repositoryDirectory = fileURLToPath(new URL("../../", import.meta.url));
-const archivePath = "collector/archive/posts.jsonl";
+const archivePath = "collector/archive/profile-nwp.jsonl";
 
 async function runGit(...args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("git", args, {
