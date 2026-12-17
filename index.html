@@ -207,7 +207,7 @@
 
   function publicationDateKey(post) {
     for (const value of [post.publishedDate, post.publishedAt]) {
-      if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}/.test(value)) return value.slice(0, 10);
+      if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
     }
     return null;
   }
@@ -447,13 +447,13 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
     state.targetPostUrl = params.get("post") || null;
     if (["newest", "oldest"].includes(params.get("sort"))) {
       document.getElementById("sort").value = params.get("sort");
     }
-    if (/^\\d{4}$/.test(params.get("year") || "")) {
+    if (/^\d{4}$/.test(params.get("year") || "")) {
       document.getElementById("year-filter").value = params.get("year");
     }
     if (/^(0[1-9]|1[0-2])$/.test(params.get("month") || "")) {
