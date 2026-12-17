@@ -49,6 +49,7 @@
     .activity-overview h3{font-size:1rem;margin:0 0 10px}.activity-list{display:grid;gap:7px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.8rem}.activity-track{height:10px;background:#edf0f4;border-radius:99px;overflow:hidden}.activity-bar{height:100%;background:#2457a7;border-radius:99px}.activity-count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.activity-empty{color:var(--muted);font-size:.85rem;margin:0}
     .archives{max-width:none;margin:0}
     .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+    .source-group-heading{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;font-weight:500;margin:12px 0 -6px;padding:0 2px;grid-column:1/-1}
     .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
     .post-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
     .avatar{width:42px;height:42px;border:2px solid #0866FF;border-radius:50%;object-fit:cover;background:#eaf1fc;flex:none}
@@ -107,6 +108,8 @@
         <label class="exact-phrase-toggle" title="Match the complete search text in the selected fields"><input id="exact-phrase" type="checkbox"> Match exact phrase</label>
         <label class="sr-only" for="sort">Sort posts</label>
         <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+        <label class="sr-only" for="group-by">Group results</label>
+        <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
       </div>
       <div class="date-filters">
         <label class="sr-only" for="year-filter">Filter posts by year</label>
@@ -461,6 +464,7 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (["date", "source"].includes(params.get("group"))) document.getElementById("group-by").value = params.get("group");
     if (["all", "text", "comments", "publisher", "links"].includes(params.get("scope"))) document.getElementById("search-in").value = params.get("scope");
     document.getElementById("exact-phrase").checked = params.get("exact") === "1";
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
@@ -486,6 +490,7 @@
     const searchScope = document.getElementById("search-in").value;
     const exactPhrase = document.getElementById("exact-phrase").checked;
     const sort = document.getElementById("sort").value;
+    const group = document.getElementById("group-by").value;
     const year = document.getElementById("year-filter").value;
     const month = document.getElementById("month-filter").value;
     const startDate = document.getElementById("start-date").value;
@@ -494,6 +499,7 @@
     if (searchScope !== "all") params.set("scope", searchScope);
     if (exactPhrase) params.set("exact", "1");
     if (sort !== "newest") params.set("sort", sort);
+    if (group !== "date") params.set("group", group);
     if (year) params.set("year", year);
     if (month) params.set("month", month);
     if (startDate) params.set("from", startDate);
@@ -592,6 +598,7 @@
     const exactPhrase = document.getElementById("exact-phrase").checked;
     const searchTerms = query.split(/\s+/).filter(Boolean);
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
+    const groupBySource = document.getElementById("group-by").value === "source";
     const selectedYear = document.getElementById("year-filter").value;
     const selectedMonth = document.getElementById("month-filter").value;
     const startDate = document.getElementById("start-date").value;
@@ -620,7 +627,9 @@
           (!startDate || (published !== null && published >= startDate)) &&
           (!endDate || (published !== null && published <= endDate));
       })
-      .sort((left, right) => direction * (timestamp(left.post) - timestamp(right.post)));
+      .sort((left, right) => groupBySource
+        ? ARCHIVES[left.archiveKey].pageName.localeCompare(ARCHIVES[right.archiveKey].pageName) || direction * (timestamp(left.post) - timestamp(right.post))
+        : direction * (timestamp(left.post) - timestamp(right.post)));
 
     renderActivityOverview(filtered);
 
@@ -655,8 +664,14 @@
     state.page = Math.min(state.page, pageCount);
     const startIndex = (state.page - 1) * PAGE_SIZE;
     renderPagination(pagination, state.page, pageCount, filtered.length);
-    filtered.slice(startIndex, startIndex + PAGE_SIZE).forEach(({ post, archiveKey }, index) =>
-      feed.append(createPostCard(post, startIndex + index, archiveKey)));
+    let previousGroup = null;
+    filtered.slice(startIndex, startIndex + PAGE_SIZE).forEach(({ post, archiveKey }, index) => {
+      if (groupBySource && archiveKey !== previousGroup) {
+        feed.append(makeElement("h3", "source-group-heading", ARCHIVES[archiveKey].pageName));
+        previousGroup = archiveKey;
+      }
+      feed.append(createPostCard(post, startIndex + index, archiveKey));
+    });
   }
 
   async function loadArchive(archiveKey) {
@@ -700,6 +715,7 @@
   document.getElementById("search-in").addEventListener("change", resetAndRender);
   document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
+  document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
   document.getElementById("month-filter").addEventListener("change", resetAndRender);
   document.getElementById("start-date").addEventListener("change", resetAndRender);
