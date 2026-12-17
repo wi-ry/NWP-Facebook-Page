@@ -52,7 +52,7 @@
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;margin:12px 0 10px}.toolbar .sort{width:100%;min-width:0}
-    .date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+    .filter-section-label{font-size:.88rem;font-weight:700;color:#344054;margin:0 0 7px}.sort-section-label{margin-top:14px}.date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .search{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff}
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
@@ -133,6 +133,7 @@
       <details class="advanced-tools">
         <summary>Filters and Sort</summary>
         <div class="advanced-tools-content">
+          <div class="filter-section-label">Filters</div>
           <div class="date-filters">
             <label class="sr-only" for="year-filter">Filter posts by year</label>
             <select class="date-filter" id="year-filter"><option value="">All years</option></select>
@@ -149,6 +150,7 @@
             <label class="sr-only" for="end-date">Published on or before</label>
             <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
           </div>
+          <div class="filter-section-label sort-section-label">Sort</div>
           <div class="toolbar">
             <label class="sr-only" for="sort">Sort posts</label>
             <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
