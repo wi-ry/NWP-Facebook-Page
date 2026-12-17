@@ -34,8 +34,8 @@ jobs:
           mkdir -p _site/collector/archive
           cp index.html _site/index.html
           cp -R assets _site/assets
-          cp collector/archive/posts.jsonl _site/collector/archive/posts.jsonl
-          cp collector/archive/profile-61597455809774.jsonl _site/collector/archive/profile-61597455809774.jsonl
+          cp collector/archive/profile-nwp.jsonl _site/collector/archive/profile-nwp.jsonl
+          cp collector/archive/profile-mayor.jsonl _site/collector/archive/profile-mayor.jsonl
           cp collector/archive/profile-newwestminster.jsonl _site/collector/archive/profile-newwestminster.jsonl
           cp collector/archive/profile-communityfirstnw.jsonl _site/collector/archive/profile-communityfirstnw.jsonl
 
