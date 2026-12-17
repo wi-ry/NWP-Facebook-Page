@@ -27,6 +27,12 @@
     .advanced-tools-content{padding:14px 13px 13px;border-top:1px solid var(--line)}
     .primary-search-row{display:flex;gap:8px;align-items:center;margin-top:12px}
     .primary-search-row .search{width:100%}
+    .search-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+    .search-options .sort{min-width:138px}
+    .exact-phrase-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #d0d5dd;border-radius:9px;padding:9px 11px;background:#fff;color:#344054;font-size:.88rem;cursor:pointer}
+    .exact-phrase-toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+    .exact-phrase-toggle:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+    .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .archive-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
     .posts-column{min-width:0}
     .stats-sidebar{min-width:0;display:grid;gap:16px;position:sticky;top:16px}
@@ -114,15 +120,16 @@
         <label class="sr-only" for="search">Search posts from selected sources</label>
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
       </div>
+      <div class="search-options">
+        <label class="sr-only" for="search-in">Search fields</label>
+        <select class="sort" id="search-in" aria-label="Search fields">
+          <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
+        </select>
+        <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
+      </div>
       <details class="advanced-tools">
         <summary>Filters and Sort</summary>
         <div class="advanced-tools-content">
-          <div class="toolbar">
-            <label class="sr-only" for="sort">Sort posts</label>
-            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-            <label class="sr-only" for="group-by">Group results</label>
-            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-          </div>
           <div class="date-filters">
             <label class="sr-only" for="year-filter">Filter posts by year</label>
             <select class="date-filter" id="year-filter"><option value="">All years</option></select>
@@ -138,6 +145,12 @@
             <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
             <label class="sr-only" for="end-date">Published on or before</label>
             <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+          </div>
+          <div class="toolbar">
+            <label class="sr-only" for="sort">Sort posts</label>
+            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+            <label class="sr-only" for="group-by">Group results</label>
+            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
           </div>
         </div>
       </details>
@@ -544,6 +557,8 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (["all", "text", "comments", "publisher", "links"].includes(params.get("scope"))) document.getElementById("search-in").value = params.get("scope");
+    document.getElementById("exact-phrase").checked = params.get("exact") === "1";
     if (["date", "source"].includes(params.get("group"))) document.getElementById("group-by").value = params.get("group");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
@@ -565,6 +580,8 @@
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
     const query = document.getElementById("search").value.trim();
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
     const sort = document.getElementById("sort").value;
     const group = document.getElementById("group-by").value;
     const year = document.getElementById("year-filter").value;
@@ -572,6 +589,8 @@
     const startDate = document.getElementById("start-date").value;
     const endDate = document.getElementById("end-date").value;
     if (query) params.set("q", query);
+    if (searchScope !== "all") params.set("scope", searchScope);
+    if (exactPhrase) params.set("exact", "1");
     if (sort !== "newest") params.set("sort", sort);
     if (group !== "date") params.set("group", group);
     if (year) params.set("year", year);
@@ -694,6 +713,8 @@
     const selectedKeys = selectedArchiveKeys();
     const query = document.getElementById("search").value.trim().toLocaleLowerCase();
     const searchTerms = query.split(/\s+/).filter(Boolean);
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
     const groupBySource = document.getElementById("group-by").value === "source";
     const selectedYear = document.getElementById("year-filter").value;
@@ -713,8 +734,8 @@
           publisher: ARCHIVES[archiveKey].pageName,
           links: post.url
         };
-        const haystack = Object.values(fields).join(" ").toLocaleLowerCase();
-        return searchTerms.every(term => haystack.includes(term));
+        const haystack = (searchScope === "all" ? Object.values(fields) : [fields[searchScope] || ""]).join(" ").toLocaleLowerCase();
+        return exactPhrase ? haystack.includes(query) : searchTerms.every(term => haystack.includes(term));
       })
       .filter(({ post }) => {
         const period = publicationPeriod(post);
@@ -846,6 +867,8 @@
     })
   );
   document.getElementById("search").addEventListener("input", resetAndRender);
+  document.getElementById("search-in").addEventListener("change", resetAndRender);
+  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
