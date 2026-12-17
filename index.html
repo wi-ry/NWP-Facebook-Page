@@ -27,6 +27,11 @@
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    .exact-phrase-toggle{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#344054;font-size:.84rem;font-weight:600;white-space:nowrap;cursor:pointer}
+    .exact-phrase-toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+    .exact-phrase-toggle:has(input:checked){border-color:var(--accent);background:#eaf1ff;color:#173f7a}
+    .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
+    @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
     .date-filters{display:flex;gap:8px;margin:0}
@@ -97,7 +102,7 @@
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
         <label class="sr-only" for="search-in">Search within</label>
         <select class="sort" id="search-in" aria-label="Search within"><option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Publisher</option><option value="links">Facebook links</option></select>
-        <label class="source-filter" style="margin:0;white-space:nowrap"><input id="exact-phrase" type="checkbox"> Exact phrase</label>
+        <label class="exact-phrase-toggle" title="Match the complete search text in the selected fields"><input id="exact-phrase" type="checkbox"> Match exact phrase</label>
         <label class="sr-only" for="sort">Sort posts</label>
         <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
       </div>
