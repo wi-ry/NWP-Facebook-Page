@@ -38,6 +38,10 @@
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .search{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff}
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
+    .export-button{border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+    .export-button:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+    .export-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
+    .export-button:active{background:#dce8fa}
     .date-filter{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}
     .pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0}
     .pagination[hidden]{display:none}
@@ -111,6 +115,8 @@
         <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
         <label class="sr-only" for="group-by">Group results</label>
         <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
+        <button class="export-button" id="export-csv" type="button">Export CSV</button>
+        <button class="export-button" id="export-json" type="button">Export JSON</button>
       </div>
       <div class="date-filters">
         <label class="sr-only" for="year-filter">Filter posts by year</label>
@@ -188,6 +194,7 @@
     },
     page: 1,
     targetPostUrl: null,
+    filteredItems: [],
     sdkPromise: null,
     embedObserver: null
   };
@@ -662,6 +669,7 @@
         ? ARCHIVES[left.archiveKey].pageName.localeCompare(ARCHIVES[right.archiveKey].pageName) || direction * (timestamp(left.post) - timestamp(right.post))
         : direction * (timestamp(left.post) - timestamp(right.post)));
 
+    state.filteredItems = filtered;
     renderActivityOverview(filtered);
 
     feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
@@ -729,6 +737,44 @@
     renderArchiveCoverage();
     renderCombined();
   }
+
+  function downloadExport(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportRecords(format) {
+    const records = state.filteredItems.map(({ post, archiveKey }) => ({
+      source: ARCHIVES[archiveKey].pageName,
+      url: post.url,
+      publishedDate: post.publishedDate ?? null,
+      publishedAt: post.publishedAt ?? null,
+      description: post.description ?? null,
+      comments: post.comments ?? [],
+      addedAt: post.addedAt ?? null
+    }));
+    const date = new Date().toISOString().slice(0, 10);
+    if (format === "json") {
+      downloadExport("new-westminster-facebook-archive-" + date + ".json", JSON.stringify(records, null, 2), "application/json");
+      return;
+    }
+    const columns = ["source", "url", "publishedDate", "publishedAt", "description", "comments", "addedAt"];
+    const csv = [columns.join(","), ...records.map(record => columns.map(key => {
+      const value = key === "comments" ? JSON.stringify(record.comments) : String(record[key] ?? "");
+      return '"' + value.replace(/"/g, '""') + '"';
+    }).join(","))].join("\r\n");
+    downloadExport("new-westminster-facebook-archive-" + date + ".csv", "\uFEFF" + csv, "text/csv");
+  }
+
+  document.getElementById("export-csv").addEventListener("click", () => exportRecords("csv"));
+  document.getElementById("export-json").addEventListener("click", () => exportRecords("json"));
 
   const resetAndRender = () => {
     state.page = 1;
