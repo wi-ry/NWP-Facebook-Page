@@ -45,6 +45,7 @@
     .pagination-button:disabled{opacity:.5;cursor:not-allowed}
     .pagination-label{font-size:.82rem;color:var(--muted);text-align:center}
     .result-count{color:var(--muted);font-size:.85rem;margin:12px 0 0}
+    .coverage-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}.coverage-overview h3{font-size:1rem;margin:0 0 10px}.coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.coverage-card{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.coverage-card h4{font-size:.9rem;margin:0 0 8px}.coverage-card dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:.78rem}.coverage-card dt{color:var(--muted)}.coverage-card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.coverage-state{font-size:.8rem;color:var(--muted)}
     .activity-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
     .activity-overview h3{font-size:1rem;margin:0 0 10px}.activity-list{display:grid;gap:7px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.8rem}.activity-track{height:10px;background:#edf0f4;border-radius:99px;overflow:hidden}.activity-bar{height:100%;background:#2457a7;border-radius:99px}.activity-count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.activity-empty{color:var(--muted);font-size:.85rem;margin:0}
     .archives{max-width:none;margin:0}
@@ -128,6 +129,10 @@
         <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
       </div>
       <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
+    </section>
+    <section class="coverage-overview" aria-label="Archive coverage">
+      <h3>Archive coverage</h3>
+      <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
     </section>
     <section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
       <h3>Posting activity by month</h3>
@@ -532,6 +537,32 @@
     yearFilter.value = years.includes(selectedYear) ? selectedYear : "";
   }
 
+  function renderArchiveCoverage() {
+    const grid = document.getElementById("coverage-grid");
+    grid.replaceChildren();
+    Object.entries(ARCHIVES).forEach(([key, definition]) => {
+      const archive = state.archives[key];
+      const card = makeElement("section", "coverage-card");
+      card.append(makeElement("h4", "", definition.pageName));
+      if (archive.loading) {
+        card.append(makeElement("p", "coverage-state", "Loading…"));
+      } else if (archive.error) {
+        card.append(makeElement("p", "coverage-state", "Archive unavailable: " + archive.error));
+      } else {
+        const dated = archive.posts.map(post => publicationDateKey(post)).filter(Boolean).sort();
+        const added = archive.posts.map(post => post.addedAt).filter(value => typeof value === "string" && Number.isFinite(Date.parse(value))).sort();
+        const dl = makeElement("dl");
+        const add = (label, value) => { dl.append(makeElement("dt", "", label), makeElement("dd", "", value)); };
+        add("Archived posts", archive.posts.length.toLocaleString());
+        add("Earliest publication", dated[0] || "Unknown");
+        add("Latest publication", dated.at(-1) || "Unknown");
+        add("Latest record added", added.length ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(added.at(-1))) : "Unknown");
+        card.append(dl);
+      }
+      grid.append(card);
+    });
+  }
+
   function renderActivityOverview(items) {
     const panel = document.getElementById("activity-overview");
     const list = document.getElementById("activity-list");
@@ -695,6 +726,7 @@
       archive.loading = false;
     }
     updateYearOptions();
+    renderArchiveCoverage();
     renderCombined();
   }
 
