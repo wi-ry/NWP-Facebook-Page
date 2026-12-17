@@ -116,7 +116,7 @@ The resolver uses sequential requests and does not attempt to bypass login, acce
 
 ## Static archive viewer
 
-The repository-root `index.html` is a combined archive viewer. It loads the four JSONL files listed in the root README and presents posts from selected sources in one chronological feed. Source selection and the primary search remain visible; the **Advanced Tools** accordion contains search scope, exact-phrase matching, sorting, grouping, date filters, and CSV/JSON export.
+The repository-root `index.html` is a combined archive viewer. It loads the four JSONL files listed in the root README and presents posts from selected sources in one chronological feed. Source selection and the primary search remain visible; the **Filters and Sort** accordion contains sorting, grouping, and date filters. CSV/JSON export is available in the statistics sidebar above Archive coverage.
 
 The desktop layout places the post feed in the left two-thirds and archive statistics in a right-hand sidebar. The sidebar contains archive coverage by source and monthly posting activity. On narrower screens, the statistics move below the feed. The viewer also supports shareable filtered URLs, individual post links, and related-post navigation where matching records are available.
 
