@@ -137,12 +137,6 @@
       <details class="advanced-tools">
         <summary>Filters and Sort</summary>
         <div class="advanced-tools-content">
-          <div class="toolbar">
-            <label class="sr-only" for="sort">Sort posts</label>
-            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-            <label class="sr-only" for="group-by">Group results</label>
-            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-          </div>
           <div class="date-filters">
             <label class="sr-only" for="year-filter">Filter posts by year</label>
             <select class="date-filter" id="year-filter"><option value="">All years</option></select>
@@ -158,6 +152,12 @@
             <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
             <label class="sr-only" for="end-date">Published on or before</label>
             <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+          </div>
+          <div class="toolbar">
+            <label class="sr-only" for="sort">Sort posts</label>
+            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+            <label class="sr-only" for="group-by">Group results</label>
+            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
           </div>
         </div>
       </details>
