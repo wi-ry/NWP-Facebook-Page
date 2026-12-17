@@ -17,9 +17,6 @@
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
-    .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
-    .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
-    .intro p{color:var(--muted);margin:0;font-size:.94rem}
     .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
@@ -27,7 +24,7 @@
     .advanced-tools summary::after{content:"+";font-size:1.2rem;color:var(--muted);line-height:1}
     .advanced-tools[open] summary::after{content:"−"}
     .advanced-tools summary:focus-visible{outline:3px solid #8bb7ff;outline-offset:-3px}
-    .advanced-tools-content{padding:0 13px 13px;border-top:1px solid var(--line)}
+    .advanced-tools-content{padding:14px 13px 13px;border-top:1px solid var(--line)}
     .primary-search-row{display:flex;gap:8px;align-items:center;margin-top:12px}
     .primary-search-row .search{width:100%}
     .archive-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
@@ -43,10 +40,6 @@
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-    .exact-phrase-toggle{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#344054;font-size:.84rem;font-weight:600;white-space:nowrap;cursor:pointer}
-    .exact-phrase-toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
-    .exact-phrase-toggle:has(input:checked){border-color:var(--accent);background:#eaf1ff;color:#173f7a}
-    .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
@@ -64,8 +57,10 @@
     .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
     .pagination-button:disabled{opacity:.5;cursor:not-allowed}
     .pagination-label{font-size:.82rem;color:var(--muted);text-align:center}
-    .result-count{color:var(--muted);font-size:.85rem;margin:12px 0 0}
     .coverage-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}.coverage-overview h3{font-size:1rem;margin:0 0 10px}.coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.coverage-card{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.coverage-card h4{font-size:.9rem;margin:0 0 8px}.coverage-card dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:.78rem}.coverage-card dt{color:var(--muted)}.coverage-card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.coverage-state{font-size:.8rem;color:var(--muted)}
+    .export-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+    .export-overview h3{font-size:1rem;margin:0 0 10px}
+    .export-actions{display:flex;flex-wrap:wrap;gap:8px}
     .activity-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
     .activity-overview h3{font-size:1rem;margin:0 0 10px}.activity-list{display:grid;gap:7px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.8rem}.activity-track{height:10px;background:#edf0f4;border-radius:99px;overflow:hidden}.activity-bar{height:100%;background:#2457a7;border-radius:99px}.activity-count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.activity-empty{color:var(--muted);font-size:.85rem;margin:0}
     .archives{max-width:none;margin:0}
@@ -107,12 +102,6 @@
     </div>
   </header>
   <main>
-    <section class="intro" aria-labelledby="archive-heading">
-      <div>
-        <h2 id="archive-heading">Post archive</h2>
-        <p>This site indexes links and displays Facebook's own embedded posts as you browse. It is not affiliated with or endorsed by the Page, profile, or Meta.</p>
-      </div>
-    </section>
     <section class="archive-controls" aria-label="Filter archived posts">
       <fieldset class="source-filter">
         <legend>Show posts from</legend>
@@ -126,18 +115,13 @@
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
       </div>
       <details class="advanced-tools">
-        <summary>Advanced tools</summary>
+        <summary>Filters and Sort</summary>
         <div class="advanced-tools-content">
           <div class="toolbar">
-            <label class="sr-only" for="search-in">Search within</label>
-            <select class="sort" id="search-in" aria-label="Search within"><option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Publisher</option><option value="links">Facebook links</option></select>
-            <label class="exact-phrase-toggle" title="Match the complete search text in the selected fields"><input id="exact-phrase" type="checkbox"> Match exact phrase</label>
             <label class="sr-only" for="sort">Sort posts</label>
             <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
             <label class="sr-only" for="group-by">Group results</label>
             <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-            <button class="export-button" id="export-csv" type="button">Export CSV</button>
-            <button class="export-button" id="export-json" type="button">Export JSON</button>
           </div>
           <div class="date-filters">
             <label class="sr-only" for="year-filter">Filter posts by year</label>
@@ -160,13 +144,19 @@
     </section>
     <div class="archive-layout">
       <div class="posts-column">
-        <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
         <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
           <div class="state">Loading the post archives…</div>
         </section>
         <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
       </div>
       <aside class="stats-sidebar" aria-label="Archive statistics">
+        <section class="export-overview" aria-label="Export filtered posts">
+          <h3>Export</h3>
+          <div class="export-actions">
+            <button class="export-button" id="export-csv" type="button">Export CSV</button>
+            <button class="export-button" id="export-json" type="button">Export JSON</button>
+          </div>
+        </section>
         <section class="coverage-overview" aria-label="Archive coverage">
           <h3>Archive coverage</h3>
           <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
@@ -188,13 +178,13 @@
   const ARCHIVES = {
     nwp: {
       label: "NWP Page",
-      postsUrl: "./collector/archive/posts.jsonl",
+      postsUrl: "./collector/archive/profile-nwp.jsonl",
       pageName: "NWP",
       avatar: "./assets/nwp-avatar.jpg"
     },
     profile: {
       label: "Mayor of New Westminster",
-      postsUrl: "./collector/archive/profile-61597455809774.jsonl",
+      postsUrl: "./collector/archive/profile-mayor.jsonl",
       pageName: "Mayor of New Westminster",
       avatar: "./assets/mayor-avatar.jpg"
     },
@@ -555,8 +545,6 @@
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
     if (["date", "source"].includes(params.get("group"))) document.getElementById("group-by").value = params.get("group");
-    if (["all", "text", "comments", "publisher", "links"].includes(params.get("scope"))) document.getElementById("search-in").value = params.get("scope");
-    document.getElementById("exact-phrase").checked = params.get("exact") === "1";
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
     state.targetPostUrl = params.get("post") || null;
@@ -577,8 +565,6 @@
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
     const query = document.getElementById("search").value.trim();
-    const searchScope = document.getElementById("search-in").value;
-    const exactPhrase = document.getElementById("exact-phrase").checked;
     const sort = document.getElementById("sort").value;
     const group = document.getElementById("group-by").value;
     const year = document.getElementById("year-filter").value;
@@ -586,8 +572,6 @@
     const startDate = document.getElementById("start-date").value;
     const endDate = document.getElementById("end-date").value;
     if (query) params.set("q", query);
-    if (searchScope !== "all") params.set("scope", searchScope);
-    if (exactPhrase) params.set("exact", "1");
     if (sort !== "newest") params.set("sort", sort);
     if (group !== "date") params.set("group", group);
     if (year) params.set("year", year);
@@ -706,12 +690,9 @@
 
   function renderCombined() {
     const feed = document.getElementById("feed");
-    const resultCount = document.getElementById("result-count");
     const pagination = document.getElementById("pagination");
     const selectedKeys = selectedArchiveKeys();
     const query = document.getElementById("search").value.trim().toLocaleLowerCase();
-    const searchScope = document.getElementById("search-in").value;
-    const exactPhrase = document.getElementById("exact-phrase").checked;
     const searchTerms = query.split(/\s+/).filter(Boolean);
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
     const groupBySource = document.getElementById("group-by").value === "source";
@@ -732,8 +713,8 @@
           publisher: ARCHIVES[archiveKey].pageName,
           links: post.url
         };
-        const haystack = (searchScope === "all" ? Object.values(fields) : [fields[searchScope] || ""]).join(" ").toLocaleLowerCase();
-        return exactPhrase ? haystack.includes(query) : searchTerms.every(term => haystack.includes(term));
+        const haystack = Object.values(fields).join(" ").toLocaleLowerCase();
+        return searchTerms.every(term => haystack.includes(term));
       })
       .filter(({ post }) => {
         const period = publicationPeriod(post);
@@ -753,7 +734,6 @@
     feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
     feed.replaceChildren();
     if (!selectedKeys.length) {
-      resultCount.textContent = "No sources selected";
       feed.append(makeElement("div", "state", "Select at least one source to see archived posts."));
       pagination.hidden = true;
       pagination.replaceChildren();
@@ -764,8 +744,6 @@
     }
     errors.forEach(key => feed.append(makeElement("div", "state",
       ARCHIVES[key].label + " archive unavailable: " + state.archives[key].error)));
-    resultCount.textContent = filtered.length + (filtered.length === 1 ? " post" : " posts") +
-      (pending.length ? " · " + pending.length + " source(s) still loading" : "");
     if (!filtered.length) {
       pagination.hidden = true;
       pagination.replaceChildren();
@@ -868,8 +846,6 @@
     })
   );
   document.getElementById("search").addEventListener("input", resetAndRender);
-  document.getElementById("search-in").addEventListener("change", resetAndRender);
-  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
