@@ -21,6 +21,22 @@
     .intro h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:1.8rem;margin:0 0 5px}
     .intro p{color:var(--muted);margin:0;font-size:.94rem}
     .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
+    .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
+    .advanced-tools summary::-webkit-details-marker{display:none}
+    .advanced-tools summary::after{content:"+";font-size:1.2rem;color:var(--muted);line-height:1}
+    .advanced-tools[open] summary::after{content:"−"}
+    .advanced-tools summary:focus-visible{outline:3px solid #8bb7ff;outline-offset:-3px}
+    .advanced-tools-content{padding:0 13px 13px;border-top:1px solid var(--line)}
+    .primary-search-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .primary-search-row .search{width:100%}
+    .archive-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
+    .posts-column{min-width:0}
+    .stats-sidebar{min-width:0;display:grid;gap:16px;position:sticky;top:16px}
+    .stats-sidebar .coverage-overview,.stats-sidebar .activity-overview{margin:0}
+    .stats-sidebar .coverage-grid{grid-template-columns:1fr}
+    .stats-sidebar .activity-row{grid-template-columns:82px minmax(0,1fr) 34px;gap:7px}
+
     .source-filter{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 14px}
     .source-filter legend{font-weight:700;width:100%;margin:0 0 3px;padding:0}
     .source-filter label{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;padding:7px 13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
@@ -77,7 +93,7 @@
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:1380px){.archives{grid-template-columns:1fr}}
+    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
     @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch;flex-direction:column}.date-filters{flex-direction:row}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
@@ -105,50 +121,61 @@
         <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
         <label><input type="checkbox" name="source" value="community" checked> Community First</label>
       </fieldset>
-      <div class="toolbar">
+      <div class="primary-search-row">
         <label class="sr-only" for="search">Search posts from selected sources</label>
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
-        <label class="sr-only" for="search-in">Search within</label>
-        <select class="sort" id="search-in" aria-label="Search within"><option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Publisher</option><option value="links">Facebook links</option></select>
-        <label class="exact-phrase-toggle" title="Match the complete search text in the selected fields"><input id="exact-phrase" type="checkbox"> Match exact phrase</label>
-        <label class="sr-only" for="sort">Sort posts</label>
-        <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-        <label class="sr-only" for="group-by">Group results</label>
-        <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-        <button class="export-button" id="export-csv" type="button">Export CSV</button>
-        <button class="export-button" id="export-json" type="button">Export JSON</button>
       </div>
-      <div class="date-filters">
-        <label class="sr-only" for="year-filter">Filter posts by year</label>
-        <select class="date-filter" id="year-filter"><option value="">All years</option></select>
-        <label class="sr-only" for="month-filter">Filter posts by month</label>
-        <select class="date-filter" id="month-filter">
-          <option value="">All months</option><option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option><option value="05">May</option>
-          <option value="06">June</option><option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option><option value="11">November</option>
-          <option value="12">December</option>
-        </select>
-        <label class="sr-only" for="start-date">Published on or after</label>
-        <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
-        <label class="sr-only" for="end-date">Published on or before</label>
-        <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+      <details class="advanced-tools">
+        <summary>Advanced tools</summary>
+        <div class="advanced-tools-content">
+          <div class="toolbar">
+            <label class="sr-only" for="search-in">Search within</label>
+            <select class="sort" id="search-in" aria-label="Search within"><option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Publisher</option><option value="links">Facebook links</option></select>
+            <label class="exact-phrase-toggle" title="Match the complete search text in the selected fields"><input id="exact-phrase" type="checkbox"> Match exact phrase</label>
+            <label class="sr-only" for="sort">Sort posts</label>
+            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+            <label class="sr-only" for="group-by">Group results</label>
+            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
+            <button class="export-button" id="export-csv" type="button">Export CSV</button>
+            <button class="export-button" id="export-json" type="button">Export JSON</button>
+          </div>
+          <div class="date-filters">
+            <label class="sr-only" for="year-filter">Filter posts by year</label>
+            <select class="date-filter" id="year-filter"><option value="">All years</option></select>
+            <label class="sr-only" for="month-filter">Filter posts by month</label>
+            <select class="date-filter" id="month-filter">
+              <option value="">All months</option><option value="01">January</option><option value="02">February</option>
+              <option value="03">March</option><option value="04">April</option><option value="05">May</option>
+              <option value="06">June</option><option value="07">July</option><option value="08">August</option>
+              <option value="09">September</option><option value="10">October</option><option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+            <label class="sr-only" for="start-date">Published on or after</label>
+            <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
+            <label class="sr-only" for="end-date">Published on or before</label>
+            <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+          </div>
+        </div>
+      </details>
+    </section>
+    <div class="archive-layout">
+      <div class="posts-column">
+        <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
+        <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
+          <div class="state">Loading the post archives…</div>
+        </section>
+        <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
       </div>
-      <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
-    </section>
-    <section class="coverage-overview" aria-label="Archive coverage">
-      <h3>Archive coverage</h3>
-      <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
-    </section>
-    <section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
-      <h3>Posting activity by month</h3>
-      <div class="activity-list" id="activity-list"></div>
-    </section>
-    <div class="archives">
-      <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
-        <div class="state">Loading the post archives…</div>
-      </section>
-      <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
+      <aside class="stats-sidebar" aria-label="Archive statistics">
+        <section class="coverage-overview" aria-label="Archive coverage">
+          <h3>Archive coverage</h3>
+          <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
+        </section>
+        <section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
+          <h3>Posting activity by month</h3>
+          <div class="activity-list" id="activity-list"></div>
+        </section>
+      </aside>
     </div>
   </main>
   <footer>
