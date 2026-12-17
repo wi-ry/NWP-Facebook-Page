@@ -95,6 +95,9 @@
       <div class="toolbar">
         <label class="sr-only" for="search">Search posts from selected sources</label>
         <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
+        <label class="sr-only" for="search-in">Search within</label>
+        <select class="sort" id="search-in" aria-label="Search within"><option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Publisher</option><option value="links">Facebook links</option></select>
+        <label class="source-filter" style="margin:0;white-space:nowrap"><input id="exact-phrase" type="checkbox"> Exact phrase</label>
         <label class="sr-only" for="sort">Sort posts</label>
         <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
       </div>
@@ -193,10 +196,6 @@
     } catch {
       return false;
     }
-  }
-
-  function isReel(url) {
-    return new URL(url).pathname.startsWith("/reel/");
   }
 
   function timestamp(post) {
@@ -447,6 +446,8 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (["all", "text", "comments", "publisher", "links"].includes(params.get("scope"))) document.getElementById("search-in").value = params.get("scope");
+    document.getElementById("exact-phrase").checked = params.get("exact") === "1";
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
     state.targetPostUrl = params.get("post") || null;
@@ -467,12 +468,16 @@
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
     const query = document.getElementById("search").value.trim();
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
     const sort = document.getElementById("sort").value;
     const year = document.getElementById("year-filter").value;
     const month = document.getElementById("month-filter").value;
     const startDate = document.getElementById("start-date").value;
     const endDate = document.getElementById("end-date").value;
     if (query) params.set("q", query);
+    if (searchScope !== "all") params.set("scope", searchScope);
+    if (exactPhrase) params.set("exact", "1");
     if (sort !== "newest") params.set("sort", sort);
     if (year) params.set("year", year);
     if (month) params.set("month", month);
@@ -539,6 +544,9 @@
     const pagination = document.getElementById("pagination");
     const selectedKeys = selectedArchiveKeys();
     const query = document.getElementById("search").value.trim().toLocaleLowerCase();
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
+    const searchTerms = query.split(/\s+/).filter(Boolean);
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
     const selectedYear = document.getElementById("year-filter").value;
     const selectedMonth = document.getElementById("month-filter").value;
@@ -549,9 +557,17 @@
     const filtered = selectedKeys.flatMap(archiveKey =>
       state.archives[archiveKey].posts.map(post => ({ post, archiveKey }))
     )
-      .filter(({ post }) => !query ||
-        (post.description || "").toLocaleLowerCase().includes(query) ||
-        post.url.toLocaleLowerCase().includes(query))
+      .filter(({ post, archiveKey }) => {
+        if (!query) return true;
+        const fields = {
+          text: post.description || "",
+          comments: (post.comments || []).map(comment => [comment.author, comment.text].filter(Boolean).join(" ")).join(" "),
+          publisher: ARCHIVES[archiveKey].pageName,
+          links: post.url
+        };
+        const haystack = (searchScope === "all" ? Object.values(fields) : [fields[searchScope] || ""]).join(" ").toLocaleLowerCase();
+        return exactPhrase ? haystack.includes(query) : searchTerms.every(term => haystack.includes(term));
+      })
       .filter(({ post }) => {
         const period = publicationPeriod(post);
         const published = publicationDateKey(post);
@@ -635,6 +651,8 @@
     })
   );
   document.getElementById("search").addEventListener("input", resetAndRender);
+  document.getElementById("search-in").addEventListener("change", resetAndRender);
+  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
   document.getElementById("month-filter").addEventListener("change", resetAndRender);
