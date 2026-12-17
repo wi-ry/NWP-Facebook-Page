@@ -45,6 +45,8 @@
     .pagination-button:disabled{opacity:.5;cursor:not-allowed}
     .pagination-label{font-size:.82rem;color:var(--muted);text-align:center}
     .result-count{color:var(--muted);font-size:.85rem;margin:12px 0 0}
+    .activity-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .activity-overview h3{font-size:1rem;margin:0 0 10px}.activity-list{display:grid;gap:7px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.8rem}.activity-track{height:10px;background:#edf0f4;border-radius:99px;overflow:hidden}.activity-bar{height:100%;background:#2457a7;border-radius:99px}.activity-count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.activity-empty{color:var(--muted);font-size:.85rem;margin:0}
     .archives{max-width:none;margin:0}
     .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
     .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 5px #17203308}
@@ -123,6 +125,10 @@
         <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
       </div>
       <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
+    </section>
+    <section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
+      <h3>Posting activity by month</h3>
+      <div class="activity-list" id="activity-list"></div>
     </section>
     <div class="archives">
       <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
@@ -520,6 +526,35 @@
     yearFilter.value = years.includes(selectedYear) ? selectedYear : "";
   }
 
+  function renderActivityOverview(items) {
+    const panel = document.getElementById("activity-overview");
+    const list = document.getElementById("activity-list");
+    const counts = new Map();
+    items.forEach(({ post }) => {
+      const date = publicationDateKey(post);
+      if (!date) return;
+      const month = date.slice(0, 7);
+      counts.set(month, (counts.get(month) || 0) + 1);
+    });
+    const entries = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-18);
+    list.replaceChildren();
+    panel.hidden = entries.length === 0;
+    if (!entries.length) return;
+    const maximum = Math.max(...entries.map(([, count]) => count));
+    entries.forEach(([month, count]) => {
+      const row = makeElement("div", "activity-row");
+      const label = makeElement("span", "", new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" }).format(new Date(month + "-01T00:00:00")));
+      const track = makeElement("div", "activity-track");
+      track.setAttribute("role", "img");
+      track.setAttribute("aria-label", count + (count === 1 ? " post" : " posts"));
+      const bar = makeElement("div", "activity-bar");
+      bar.style.width = (count / maximum * 100) + "%";
+      track.append(bar);
+      row.append(label, track, makeElement("span", "activity-count", String(count)));
+      list.append(row);
+    });
+  }
+
   function renderPagination(nav, page, pageCount, total) {
     nav.replaceChildren();
     nav.hidden = pageCount <= 1;
@@ -586,6 +621,8 @@
           (!endDate || (published !== null && published <= endDate));
       })
       .sort((left, right) => direction * (timestamp(left.post) - timestamp(right.post)));
+
+    renderActivityOverview(filtered);
 
     feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
     feed.replaceChildren();
