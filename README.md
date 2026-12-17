@@ -18,7 +18,7 @@ The sources are selected with the pills above the feed. Selected sources appear 
 ## Using the archive
 
 - Search across the selected sources from the main search field.
-- Open **Advanced Tools** to choose search scope, match an exact phrase, change sorting or grouping, apply year/month or date-range filters, and export matching results as CSV or JSON.
+- Open **Filters and Sort** to change sorting or grouping and apply year/month or date-range filters. Export matching results as CSV or JSON from the panel above Archive coverage in the statistics sidebar.
 - Use the post links to open individual Facebook publications.
 - The statistics sidebar shows archive coverage by source and monthly posting activity.
 - Filter state is represented in the page URL, so a filtered view can be shared.
