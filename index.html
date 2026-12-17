@@ -203,6 +203,10 @@
     }
   }
 
+  function isReel(url) {
+    return new URL(url).pathname.startsWith("/reel/");
+  }
+
   function timestamp(post) {
     const value = post.publishedAt || post.publishedDate || post.addedAt;
     const parsed = value ? Date.parse(value) : 0;
