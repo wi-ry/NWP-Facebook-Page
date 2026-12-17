@@ -17,7 +17,7 @@ The archive covers public posts and Reels from the New Westminster Progressives 
 
 ## Proposed record format (schema version 2)
 
-Keep one JSON object per line in `collector/archive/posts.jsonl`. Posts and Reels share this shape:
+Keep one JSON object per line in `collector/archive/profile-nwp.jsonl`. Posts and Reels share this shape:
 
 ```json
 {
