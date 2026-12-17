@@ -33,7 +33,7 @@ From Git Bash or another Bash shell, run:
 bash update.sh
 ```
 
-The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, and the City of New Westminster Page at `https://www.facebook.com/newwestminster` and the Community First Page at `https://www.facebook.com/CommunityFirstNW` into separate archives. It ensures the Mayor, City, and Community First feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
+The script runs the TypeScript and Python checks, then collects the NWP Page, the Mayor of New Westminster profile at `profile.php?id=61597455809774`, the City of New Westminster Page at `https://www.facebook.com/newwestminster`, and the Community First Page at `https://www.facebook.com/CommunityFirstNW` into separate JSONL archives. It ensures the Mayor, City, and Community First feeds are present in an existing local fbtool configuration without changing its other settings. On the first run, add `--login` to open Facebook for manual sign-in:
 
 ```bash
 bash update.sh --login
@@ -116,7 +116,11 @@ The resolver uses sequential requests and does not attempt to bypass login, acce
 
 ## Static archive viewer
 
-The repository-root `index.html` reads `collector/archive/posts.jsonl` for NWP, `collector/archive/profile-61597455809774.jsonl` for the Mayor of New Westminster, and `collector/archive/profile-newwestminster.jsonl` for the City of New Westminster. The collector maintains these archives separately and is configured to collect all three feeds. Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. The columns display side-by-side on desktop and use a sticky tab switcher on mobile. Each archive has independent search, date sorting, year/month filters, and ten-post pagination. Year/month filters use recorded publication dates; posts without a publication date remain visible when no date filter is selected. Facebook embeds load lazily as cards approach the viewport. The viewer does not inject API-returned HTML.
+The repository-root `index.html` is a combined archive viewer. It loads the four JSONL files listed in the root README and presents posts from selected sources in one chronological feed. Source selection and the primary search remain visible; the **Filters and Sort** accordion contains sorting, grouping, and date filters. CSV/JSON export is available in the statistics sidebar above Archive coverage.
+
+The desktop layout places the post feed in the left two-thirds and archive statistics in a right-hand sidebar. The sidebar contains archive coverage by source and monthly posting activity. On narrower screens, the statistics move below the feed. The viewer also supports shareable filtered URLs, individual post links, and related-post navigation where matching records are available.
+
+Run the site from the repository root using a local HTTP server (for example, `py -m http.server 8000`) and open `http://localhost:8000`. Do not use a `file://` URL; the browser needs HTTP to fetch the JSONL files. Facebook embeds load lazily through Facebook's supported SDK. The viewer does not inject arbitrary API-returned HTML.
 
 ## Current limitations
 
