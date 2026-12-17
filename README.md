@@ -45,8 +45,8 @@ The static viewer reads these JSON Lines files:
 
 | File | Source |
 | --- | --- |
-| `collector/archive/posts.jsonl` | NWP |
-| `collector/archive/profile-61597455809774.jsonl` | Mayor of New Westminster |
+| `collector/archive/profile-nwp.jsonl` | NWP |
+| `collector/archive/profile-mayor.jsonl` | Mayor of New Westminster |
 | `collector/archive/profile-newwestminster.jsonl` | City of New Westminster |
 | `collector/archive/profile-communityfirstnw.jsonl` | Community First |
 

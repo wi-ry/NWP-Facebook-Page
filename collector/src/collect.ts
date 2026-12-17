@@ -55,8 +55,8 @@ async function main(): Promise<void> {
   if (args.includes("--publish")) {
     await publishArchive(
       [
-        "collector/archive/posts.jsonl",
-        "collector/archive/profile-61597455809774.jsonl",
+        "collector/archive/profile-nwp.jsonl",
+        "collector/archive/profile-mayor.jsonl",
         "collector/archive/profile-newwestminster.jsonl",
         "collector/archive/profile-communityfirstnw.jsonl"
       ],
