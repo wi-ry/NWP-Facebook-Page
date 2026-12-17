@@ -109,6 +109,10 @@
           <option value="09">September</option><option value="10">October</option><option value="11">November</option>
           <option value="12">December</option>
         </select>
+        <label class="sr-only" for="start-date">Published on or after</label>
+        <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
+        <label class="sr-only" for="end-date">Published on or before</label>
+        <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
       </div>
       <p class="result-count" id="result-count" aria-live="polite">Loading…</p>
     </section>
@@ -199,6 +203,13 @@
     const value = post.publishedAt || post.publishedDate || post.addedAt;
     const parsed = value ? Date.parse(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function publicationDateKey(post) {
+    for (const value of [post.publishedDate, post.publishedAt]) {
+      if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+    }
+    return null;
   }
 
   function publicationPeriod(post) {
@@ -436,11 +447,13 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
     state.targetPostUrl = params.get("post") || null;
     if (["newest", "oldest"].includes(params.get("sort"))) {
       document.getElementById("sort").value = params.get("sort");
     }
-    if (/^\\d{4}$/.test(params.get("year") || "")) {
+    if (/^\d{4}$/.test(params.get("year") || "")) {
       document.getElementById("year-filter").value = params.get("year");
     }
     if (/^(0[1-9]|1[0-2])$/.test(params.get("month") || "")) {
@@ -457,10 +470,14 @@
     const sort = document.getElementById("sort").value;
     const year = document.getElementById("year-filter").value;
     const month = document.getElementById("month-filter").value;
+    const startDate = document.getElementById("start-date").value;
+    const endDate = document.getElementById("end-date").value;
     if (query) params.set("q", query);
     if (sort !== "newest") params.set("sort", sort);
     if (year) params.set("year", year);
     if (month) params.set("month", month);
+    if (startDate) params.set("from", startDate);
+    if (endDate) params.set("to", endDate);
     if (state.page > 1) params.set("page", String(state.page));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     const queryString = params.toString();
@@ -525,6 +542,8 @@
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
     const selectedYear = document.getElementById("year-filter").value;
     const selectedMonth = document.getElementById("month-filter").value;
+    const startDate = document.getElementById("start-date").value;
+    const endDate = document.getElementById("end-date").value;
     const pending = selectedKeys.filter(key => state.archives[key].loading);
     const errors = selectedKeys.filter(key => state.archives[key].error);
     const filtered = selectedKeys.flatMap(archiveKey =>
@@ -535,8 +554,11 @@
         post.url.toLocaleLowerCase().includes(query))
       .filter(({ post }) => {
         const period = publicationPeriod(post);
+        const published = publicationDateKey(post);
         return (!selectedYear || period?.year === selectedYear) &&
-          (!selectedMonth || period?.month === selectedMonth);
+          (!selectedMonth || period?.month === selectedMonth) &&
+          (!startDate || (published !== null && published >= startDate)) &&
+          (!endDate || (published !== null && published <= endDate));
       })
       .sort((left, right) => direction * (timestamp(left.post) - timestamp(right.post)));
 
@@ -616,6 +638,8 @@
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
   document.getElementById("month-filter").addEventListener("change", resetAndRender);
+  document.getElementById("start-date").addEventListener("change", resetAndRender);
+  document.getElementById("end-date").addEventListener("change", resetAndRender);
   restoreFiltersFromUrl();
   function navigateToTargetPost() {
     if (!state.targetPostUrl) return;
