@@ -390,6 +390,37 @@
     state.embedObserver.observe(shell);
   }
 
+  const RELATED_STOP_WORDS = new Set(["about","after","again","also","been","being","between","could","from","have","here","into","just","more","most","other","over","same","some","such","than","that","their","there","these","they","this","those","through","under","very","were","what","when","where","which","while","will","with","would","your","and","are","but","for","not","the","you"]);
+
+  function relatedTerms(post) {
+    return new Set((post.description || "").toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)?.filter(term => !RELATED_STOP_WORDS.has(term)) || []);
+  }
+
+  function findRelatedPosts(post, archiveKey) {
+    const terms = relatedTerms(post);
+    if (terms.size < 2) return [];
+    const sourceDate = publicationDateKey(post);
+    const sourceTime = sourceDate ? Date.parse(sourceDate + "T00:00:00Z") : 0;
+    const matches = [];
+    Object.entries(state.archives).forEach(([candidateKey, archive]) => {
+      if (candidateKey === archiveKey || archive.loading || archive.error) return;
+      archive.posts.forEach(candidate => {
+        if (!candidate.description || candidate.url === post.url) return;
+        const candidateDate = publicationDateKey(candidate);
+        if (!sourceDate || !candidateDate) return;
+        const deltaDays = Math.abs(Date.parse(candidateDate + "T00:00:00Z") - sourceTime) / 86400000;
+        if (deltaDays > 30) return;
+        const candidateTerms = relatedTerms(candidate);
+        let overlap = 0;
+        terms.forEach(term => { if (candidateTerms.has(term)) overlap++; });
+        if (overlap < 2) return;
+        const score = overlap / (terms.size + candidateTerms.size - overlap);
+        matches.push({ post: candidate, archiveKey: candidateKey, overlap, score, deltaDays });
+      });
+    });
+    return matches.sort((a, b) => b.score - a.score || a.deltaDays - b.deltaDays).slice(0, 3);
+  }
+
   function createPostCard(post, index, archiveKey) {
     const archive = ARCHIVES[archiveKey];
     const article = makeElement("article", "post");
@@ -446,6 +477,26 @@
     shell.append(placeholder);
     article.append(shell);
     observeEmbed(shell, post, archiveKey);
+
+    const related = findRelatedPosts(post, archiveKey);
+    if (related.length) {
+      const section = makeElement("section", "comments related-posts");
+      section.append(makeElement("h3", "comments-title", "Related posts from other pages"));
+      const list = makeElement("ul", "comment-list");
+      related.forEach(match => {
+        const item = makeElement("li", "comment");
+        const link = makeElement("a", "", ARCHIVES[match.archiveKey].pageName + " · " + formatDate(match.post));
+        const params = new URLSearchParams({ source: match.archiveKey, post: match.post.url });
+        link.href = window.location.pathname + "?" + params.toString() + "#post-" + encodeURIComponent(match.post.url);
+        item.append(link);
+        if (match.post.description) {
+          item.append(document.createTextNode(" — " + match.post.description.slice(0, 180)));
+        }
+        list.append(item);
+      });
+      section.append(list);
+      article.append(section);
+    }
 
     const footer = makeElement("div", "post-footer");
     const link = makeElement("a", "", "Open original on Facebook ↗");
